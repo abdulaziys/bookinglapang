@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=payment-flow-2">
+  <link rel="stylesheet" href="style.css?v=calendar-stage-2">
 </head>
 <body>
   <div class="announcement"><span class="pulse"></span> OPEN BOOKING SETIAP HARI <span class="announce-divider">/</span> MAIN BARENG, MENANG BARENG</div>
@@ -46,6 +46,7 @@
       <form class="booking-form" id="bookingForm">
         <label>NAMA PEMESAN<input id="customerName" type="text" maxlength="100" placeholder="Nama kamu" required></label>
         <label>NO. WHATSAPP<input id="customerPhone" type="tel" inputmode="tel" maxlength="20" placeholder="08xxxxxxxxxx" required></label>
+        <div class="booking-calendar" id="bookingCalendar"><div class="calendar-heading"><button type="button" id="calendarPrev" aria-label="Bulan sebelumnya">‹</button><strong id="calendarMonthLabel">Memuat kalender...</strong><button type="button" id="calendarNext" aria-label="Bulan berikutnya">›</button></div><div class="calendar-weekdays" aria-hidden="true"><span>MIN</span><span>SEN</span><span>SEL</span><span>RAB</span><span>KAM</span><span>JUM</span><span>SAB</span></div><div class="calendar-days" id="calendarDays" role="group" aria-label="Pilih tanggal booking"></div><div class="calendar-legend"><span><i class="calendar-dot has-slots"></i>Tersedia</span><span><i class="calendar-dot full"></i>Penuh</span><span><i class="calendar-dot chosen"></i>Dipilih</span></div><p class="calendar-status" id="calendarStatus" aria-live="polite">Memuat ketersediaan tanggal...</p></div>
         <label>TANGGAL MAIN<input id="bookingDate" type="date" required></label>
         <div class="slot-picker-wrap"><div class="slot-picker-heading"><div><label>PILIH JAM MULAI</label><span id="slotDateLabel">Pilih tanggal terlebih dahulu</span></div><button type="button" id="refreshSlots" class="refresh-slots-btn">↻ PERBARUI</button></div><div id="bookingSlots" class="booking-slots" role="group" aria-label="Pilihan jam booking"></div><select id="bookingTime" class="visually-hidden" aria-label="Jam mulai"><option value="">Pilih jam</option></select><div class="slot-legend"><span><i class="legend-dot available"></i>Tersedia</span><span><i class="legend-dot booked"></i>Sudah dibooking</span><span><i class="legend-dot disabled"></i>Tidak tersedia</span></div><p id="slotMessage" class="slot-message" aria-live="polite">Pilih tanggal untuk melihat jadwal.</p></div>
         <label>DURASI<select id="bookingDuration"><option value="1">1 Jam</option><option value="2">2 Jam</option><option value="3">3 Jam</option></select></label>
