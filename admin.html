@@ -23,7 +23,7 @@ button{border:0;border-radius:6px;padding:12px 17px;background:var(--lime);font-
 .table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:850px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #e5e9e0;font-size:12px;vertical-align:middle}th{font-size:10px;letter-spacing:1px;color:#65705f}
 td select{max-width:140px;padding:8px;border:1px solid #ccd4c4;border-radius:5px;background:#fff;font-size:11px}
 .proof-link{display:inline-flex;flex-direction:column;align-items:flex-start;gap:6px;padding:8px 10px;background:#eaf3df;color:#29451f;border-radius:5px;font-weight:900;text-decoration:none;font-size:10px}.proof-thumb{display:block;width:92px;height:72px;object-fit:cover;border:1px solid #dce3d5;border-radius:4px}.verify-actions{min-width:150px}.verify-btn,.reject-btn{display:block;width:100%;margin:3px 0;padding:8px 9px;font-size:10px}.reject-btn{background:#fce8e5;color:#8a2820}.empty{text-align:center;padding:30px;color:#7b8575}
-.block-form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end}.block-form label{font-size:11px;font-weight:800;color:#56634e}.block-form input,.block-form select{display:block;width:100%;padding:11px;border:1px solid #cbd3c3;border-radius:6px;margin:7px 0 0}.block-form button{grid-column:1/-1}.block-list{display:grid;gap:8px;margin-top:14px}.block-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;background:#f5f7f1;border:1px solid #e0e5d9;border-radius:6px;font-size:12px}.block-row small{display:block;color:#758071;margin-top:4px}@media(max-width:700px){.block-form{grid-template-columns:1fr 1fr}.block-row{align-items:flex-start;flex-direction:column}}
+.calendar-toolbar{display:flex;align-items:center;gap:10px}.calendar-toolbar button{padding:8px 13px;font-size:18px}.calendar-toolbar b{min-width:130px;text-align:center;font-size:13px}.admin-calendar-legend{display:flex;flex-wrap:wrap;gap:16px;margin:16px 0 10px;font-size:11px;color:#596653}.admin-calendar-legend span{display:flex;align-items:center;gap:6px}.dot{width:9px;height:9px;border-radius:50%;display:inline-block}.dot.booked{background:#d66a5e}.dot.blocked{background:#d6a13b}.dot.free{background:#72ad45}.admin-calendar-weekdays,.admin-calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}.admin-calendar-weekdays{margin-bottom:6px}.admin-calendar-weekdays span{font-size:9px;font-weight:900;color:#7a8574;padding:7px 0}.admin-cal-day{min-height:62px;border:1px solid #e0e6da;background:#fbfcf9;border-radius:6px;padding:7px 3px;color:#263321;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}.admin-cal-day strong{font-size:13px}.admin-cal-day small{font-size:8px;color:#687462}.admin-cal-day .dots{display:flex;gap:4px}.admin-cal-day.selected{outline:2px solid #85b94e;background:#eff8e6}.admin-cal-day.today strong{color:#54852f}.admin-cal-day.out-range{opacity:.35;cursor:default;background:#f0f1ed}.admin-calendar-detail{margin-top:18px;padding:15px;background:#f6f8f3;border:1px solid #e1e7da;border-radius:7px}.admin-calendar-detail h3{font-size:16px;margin:0 0 10px}.admin-schedule-row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #e0e6da;font-size:12px}.admin-schedule-row small{display:block;color:#788272;margin-top:4px}.schedule-tag{font-size:9px;font-weight:900;padding:5px 7px;border-radius:4px;background:#e7f0df;color:#355528;white-space:nowrap}.schedule-tag.blocked{background:#fff0d5;color:#80520b}.schedule-tag.pending{background:#fff1d9;color:#80520b}@media(max-width:600px){.admin-calendar-weekdays,.admin-calendar-days{gap:3px}.admin-cal-day{min-height:54px;padding:5px 1px}.admin-cal-day small{font-size:7px}.calendar-toolbar{gap:5px}.calendar-toolbar b{min-width:105px;font-size:11px}.admin-calendar-detail{padding:11px}.admin-schedule-row{align-items:flex-start;flex-direction:column}}.block-form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end}.block-form label{font-size:11px;font-weight:800;color:#56634e}.block-form input,.block-form select{display:block;width:100%;padding:11px;border:1px solid #cbd3c3;border-radius:6px;margin:7px 0 0}.block-form button{grid-column:1/-1}.block-list{display:grid;gap:8px;margin-top:14px}.block-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;background:#f5f7f1;border:1px solid #e0e5d9;border-radius:6px;font-size:12px}.block-row small{display:block;color:#758071;margin-top:4px}@media(max-width:700px){.block-form{grid-template-columns:1fr 1fr}.block-row{align-items:flex-start;flex-direction:column}}
 @media(max-width:600px){header{padding:16px}.brand{font-size:18px}main{margin:22px auto}.panel{padding:17px}.stats{grid-template-columns:1fr}.toolbar h2{font-size:19px}}
 </style>
 </head>
@@ -51,6 +51,14 @@ td select{max-width:140px;padding:8px;border:1px solid #ccd4c4;border-radius:5px
 <label>Alasan<input id="blockReason" maxlength="160" placeholder="Contoh: perawatan rumput" required></label>
 <button type="submit" id="blockSubmit">TUTUP JADWAL</button>
 </form><div id="blockList" class="block-list"><p class="muted">Memuat jadwal yang ditutup...</p></div></div>
+<div class="panel" id="adminCalendarPanel">
+<div class="toolbar"><div><h2>Kalender Operasional</h2><span class="muted">Pilih tanggal untuk melihat jadwal booking dan penutupan lapangan.</span></div>
+<div class="calendar-toolbar"><button type="button" class="secondary" id="adminCalPrev">‹</button><b id="adminCalLabel">Bulan Tahun</b><button type="button" class="secondary" id="adminCalNext">›</button></div></div>
+<div class="admin-calendar-legend"><span><i class="dot booked"></i> Ada booking</span><span><i class="dot blocked"></i> Ada jadwal ditutup</span><span><i class="dot free"></i> Belum terisi</span></div>
+<div class="admin-calendar-weekdays"><span>MIN</span><span>SEN</span><span>SEL</span><span>RAB</span><span>KAM</span><span>JUM</span><span>SAB</span></div>
+<div id="adminCalendarDays" class="admin-calendar-days"></div>
+<div id="adminCalendarDetail" class="admin-calendar-detail"><p class="muted">Pilih tanggal pada kalender untuk melihat rincian jadwal.</p></div>
+</div>
 <div class="panel"><div class="toolbar"><h2>Daftar Reservasi</h2><span class="muted">Maksimal 100 data terbaru/terdekat</span></div><div class="table-wrap"><table><thead><tr><th>KODE BOOKING</th><th>TANGGAL & JAM</th><th>PEMESAN</th><th>KONTAK</th><th>DURASI</th><th>TOTAL</th><th>STATUS BOOKING</th><th>PEMBAYARAN</th><th>BUKTI DP</th><th>VERIFIKASI</th></tr></thead><tbody id="bookingRows"><tr><td colspan="10" class="empty">Memuat data...</td></tr></tbody></table></div></div>
 </section>
 </main>
@@ -68,11 +76,50 @@ async function showDashboard(user){
  if(user?.app_metadata?.role!=="admin"){await db.auth.signOut();loginNotice.textContent="Akun ini belum memiliki hak admin. Hubungi pengelola project.";return;}
  loginSection.classList.add("hidden");dashboard.classList.remove("hidden");await Promise.all([loadBookings(),loadBlocks()]);
 }
+let adminBookings=[],adminBlocks=[],adminCalendarMonth=new Date(jakartaDate().getFullYear(),jakartaDate().getMonth(),1),adminSelectedDate=todayKey;
+const adminMaxDate=(()=>{const d=jakartaDate();d.setDate(d.getDate()+90);return dateKey(d);})();
+const adminMonthLabel=document.getElementById("adminCalLabel"),adminCalendarDays=document.getElementById("adminCalendarDays"),adminCalendarDetail=document.getElementById("adminCalendarDetail");
+function renderAdminCalendar(){
+ if(!adminCalendarDays)return;
+ const y=adminCalendarMonth.getFullYear(),m=adminCalendarMonth.getMonth(),first=new Date(y,m,1),last=new Date(y,m+1,0);
+ adminMonthLabel.textContent=first.toLocaleDateString("id-ID",{month:"long",year:"numeric"});
+ const minMonth=new Date(jakartaDate().getFullYear(),jakartaDate().getMonth(),1),maxMonth=new Date(adminMaxDate+"T00:00:00");
+ document.getElementById("adminCalPrev").disabled=first<=minMonth;
+ document.getElementById("adminCalNext").disabled=new Date(y,m+1,1)>new Date(maxMonth.getFullYear(),maxMonth.getMonth(),1);
+ adminCalendarDays.innerHTML="";
+ for(let i=0;i<first.getDay();i++){const blank=document.createElement("span");adminCalendarDays.appendChild(blank);}
+ for(let day=1;day<=last.getDate();day++){
+  const date=new Date(y,m,day),key=dateKey(date),inRange=key>=todayKey&&key<=adminMaxDate;
+  const bookings=adminBookings.filter(x=>x.booking_date===key&&(x.status==="confirmed"||(x.status==="pending"&&(!x.expires_at||new Date(x.expires_at)>new Date()))));
+  const blocks=adminBlocks.filter(x=>x.booking_date===key);
+  const b=document.createElement("button");b.type="button";b.className="admin-cal-day"+(key===adminSelectedDate?" selected":"")+(key===todayKey?" today":"")+(inRange?"":" out-range");b.disabled=!inRange;
+  b.innerHTML='<strong>'+day+'</strong><small>'+(bookings.length?bookings.length+' booking':'')+(blocks.length?(bookings.length?' · ':'')+blocks.length+' tutup':(!bookings.length?'Kosong':''))+'</small><span class="dots">'+(bookings.length?'<i class="dot booked"></i>':'')+(blocks.length?'<i class="dot blocked"></i>':'')+'</span>';
+  b.addEventListener("click",()=>{adminSelectedDate=key;renderAdminCalendar();renderAdminCalendarDetail();});
+  adminCalendarDays.appendChild(b);
+ }
+ renderAdminCalendarDetail();
+}
+function renderAdminCalendarDetail(){
+ if(!adminCalendarDetail)return;
+ const key=adminSelectedDate;
+ const dateLabel=new Date(key+"T00:00:00").toLocaleDateString("id-ID",{weekday:"long",day:"2-digit",month:"long",year:"numeric"});
+ const bookings=adminBookings.filter(x=>x.booking_date===key).sort((a,b)=>String(a.start_time).localeCompare(String(b.start_time)));
+ const blocks=adminBlocks.filter(x=>x.booking_date===key).sort((a,b)=>String(a.start_time).localeCompare(String(b.start_time)));
+ const entries=[...bookings.map(x=>({kind:"booking",time:x.start_time,duration:x.duration_hours,row:x})),...blocks.map(x=>({kind:"blocked",time:x.start_time,duration:x.duration_hours,row:x}))].sort((a,b)=>String(a.time).localeCompare(String(b.time)));
+ adminCalendarDetail.innerHTML='<h3>'+escapeHtml(dateLabel)+'</h3>'+(entries.length?entries.map(e=>{
+  const x=e.row,isBlock=e.kind==="blocked",status=isBlock?"JADWAL DITUTUP":String(x.status||"pending").toUpperCase(),tag=isBlock?"schedule-tag blocked":"schedule-tag "+(x.status==="pending"?"pending":"");
+  const title=isBlock?escapeHtml(x.reason):escapeHtml(x.booking_code||"Kode booking belum tersedia")+" · "+escapeHtml(x.customer_name||"Pelanggan");
+  const sub=isBlock?"Penutupan admin":escapeHtml(x.customer_phone||"")+" · "+escapeHtml(x.payment_status||"unpaid").toUpperCase()+" · "+money(x.total_price);
+  return '<div class="admin-schedule-row"><div><b>'+String(e.time).slice(0,5)+'–'+String((Number(String(e.time).slice(0,2))+Number(e.duration)).toString().padStart(2,"0"))+':00 WIB · '+e.duration+' jam</b><small>'+title+'<br>'+sub+'</small></div><span class="'+tag+'">'+status+'</span></div>';
+ }).join(""):'<p class="muted">Belum ada booking atau jadwal yang ditutup pada tanggal ini.</p>');
+}
+document.getElementById("adminCalPrev").addEventListener("click",()=>{adminCalendarMonth=new Date(adminCalendarMonth.getFullYear(),adminCalendarMonth.getMonth()-1,1);renderAdminCalendar();});
+document.getElementById("adminCalNext").addEventListener("click",()=>{adminCalendarMonth=new Date(adminCalendarMonth.getFullYear(),adminCalendarMonth.getMonth()+1,1);renderAdminCalendar();});
 async function loadBookings(){
  const tbody=document.getElementById("bookingRows");tbody.innerHTML='<tr><td colspan="10" class="empty">Memuat data...</td></tr>';
  const {data,error}=await db.from("bookings").select("*").order("booking_date",{ascending:true}).order("start_time",{ascending:true}).limit(100);
  if(error){tbody.innerHTML='<tr><td colspan="10" class="empty">Gagal memuat data. Periksa hak akses admin.</td></tr>';showNotice(error.message,true);return;}
- const rows=data||[];
+ const rows=data||[];adminBookings=rows;renderAdminCalendar();
  document.getElementById("pendingCount").textContent=rows.filter(x=>x.status==="pending").length;
  document.getElementById("confirmedCount").textContent=rows.filter(x=>x.status==="confirmed").length;
  document.getElementById("revenue").textContent=money(rows.filter(x=>x.status==="confirmed").reduce((s,x)=>s+Number(x.total_price),0));
@@ -119,7 +166,7 @@ async function loadBlocks(){
  blockList.innerHTML='<p class="muted">Memuat jadwal ditutup...</p>';
  const {data,error}=await db.from("booking_blocks").select("*").gte("booking_date",todayKey).order("booking_date").order("start_time").limit(100);
  if(error){blockList.innerHTML='<p class="muted">Gagal memuat jadwal ditutup: '+escapeHtml(error.message)+'</p>';return;}
- if(!data?.length){blockList.innerHTML='<p class="muted">Belum ada jadwal yang ditutup.</p>';return;}
+ adminBlocks=data||[];renderAdminCalendar();\n if(!data?.length){blockList.innerHTML='<p class="muted">Belum ada jadwal yang ditutup.</p>';return;}
  blockList.innerHTML=data.map(x=>'<div class="block-row"><div><b>'+escapeHtml(new Date(x.booking_date+"T00:00:00").toLocaleDateString("id-ID",{weekday:"long",day:"2-digit",month:"long",year:"numeric"}))+' · '+String(x.start_time).slice(0,5)+' WIB · '+x.duration_hours+' jam</b><small>'+escapeHtml(x.reason)+'</small></div><button class="danger" data-unblock="'+x.id+'">BUKA KEMBALI</button></div>').join("");
  blockList.querySelectorAll("[data-unblock]").forEach(btn=>btn.addEventListener("click",async()=>{
   if(!confirm("Buka kembali jadwal ini agar bisa dipesan pelanggan?"))return;
