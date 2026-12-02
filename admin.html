@@ -72,9 +72,26 @@ const loginNotice=document.getElementById("loginNotice"),notice=document.getElem
 const money=n=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(n||0);
 const escapeHtml=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function showNotice(text,isError=false){notice.textContent=text;notice.classList.remove("hidden");notice.style.background=isError?"#fce8e5":"#edf5e2";}
+let dashboardLoading=false,dashboardReady=false;
 async function showDashboard(user){
- if(user?.app_metadata?.role!=="admin"){await db.auth.signOut();loginNotice.textContent="Akun ini belum memiliki hak admin. Hubungi pengelola project.";return;}
- loginSection.classList.add("hidden");dashboard.classList.remove("hidden");await Promise.all([loadBookings(),loadBlocks(),loadAdminCalendarBookings()]);
+ if(!user)return;
+ if(user?.app_metadata?.role!=="admin"){
+  await db.auth.signOut();
+  dashboardReady=false;
+  loginNotice.textContent="Login berhasil, tetapi sesi belum memuat hak admin. Coba masuk kembali; jika berulang, hubungi pengelola project.";
+  return;
+ }
+ if(dashboardLoading||dashboardReady)return;
+ dashboardLoading=true;
+ loginNotice.textContent="Login berhasil. Memuat dashboard...";
+ loginSection.classList.add("hidden");dashboard.classList.remove("hidden");
+ try{
+  await Promise.all([loadBookings(),loadBlocks(),loadAdminCalendarBookings()]);
+  dashboardReady=true;
+ }catch(error){
+  showNotice("Dashboard gagal dimuat: "+(error?.message||"Kesalahan tidak diketahui"),true);
+  dashboard.classList.add("hidden");loginSection.classList.remove("hidden");
+ }finally{dashboardLoading=false;}
 }
 let adminBookings=[],adminBlocks=[],adminCalendarMonth=new Date(jakartaDate().getFullYear(),jakartaDate().getMonth(),1),adminSelectedDate=todayKey;
 const adminMaxDate=(()=>{const d=jakartaDate();d.setDate(d.getDate()+90);return dateKey(d);})();
@@ -192,14 +209,31 @@ blockForm.addEventListener("submit",async e=>{
  document.getElementById("blockReason").value="";showNotice("Jadwal berhasil ditutup. Pelanggan tidak dapat memilih rentang tersebut.");await Promise.all([loadBlocks(),loadBookings()]);
 });
 document.getElementById("loginForm").addEventListener("submit",async e=>{
- e.preventDefault();loginNotice.textContent="Memeriksa akun...";
- const {data,error}=await db.auth.signInWithPassword({email:document.getElementById("email").value,password:document.getElementById("password").value});
- if(error){loginNotice.textContent=error.message;return;}await showDashboard(data.user);
+ e.preventDefault();
+ const submit=e.currentTarget.querySelector('button[type="submit"]');
+ submit.disabled=true;submit.textContent="MEMERIKSA...";
+ loginNotice.textContent="Memeriksa akun...";
+ try{
+  const {data,error}=await db.auth.signInWithPassword({email:document.getElementById("email").value.trim(),password:document.getElementById("password").value});
+  if(error){loginNotice.textContent=error.message;return;}
+  // Ambil ulang token agar klaim app_metadata.role terbaru ikut terbaca.
+  const {data:refreshed,error:refreshError}=await db.auth.refreshSession();
+  if(refreshError){loginNotice.textContent="Login berhasil, tetapi sesi gagal diperbarui: "+refreshError.message;return;}
+  await showDashboard(refreshed.session?.user||data.user);
+ }catch(error){loginNotice.textContent="Terjadi kesalahan saat login: "+(error?.message||"Silakan coba lagi.");}
+ finally{submit.disabled=false;submit.textContent="MASUK";}
 });
 document.getElementById("refresh").addEventListener("click",()=>Promise.all([loadBookings(),loadBlocks(),loadAdminCalendarBookings()]));
 document.getElementById("logout").addEventListener("click",async()=>{await db.auth.signOut();dashboard.classList.add("hidden");loginSection.classList.remove("hidden");});
-db.auth.getSession().then(({data})=>{if(data.session)showDashboard(data.session.user);});
-db.auth.onAuthStateChange((_event,session)=>{if(session)showDashboard(session.user);});
+db.auth.getSession().then(({data,error})=>{
+ if(error){loginNotice.textContent="Gagal memeriksa sesi: "+error.message;return;}
+ if(data.session)setTimeout(()=>showDashboard(data.session.user),0);
+});
+db.auth.onAuthStateChange((_event,session)=>{
+ // Jangan menjalankan query Supabase di dalam callback auth; tunda ke antrean berikutnya.
+ if(session)setTimeout(()=>showDashboard(session.user),0);
+ else{dashboardReady=false;dashboardLoading=false;}
+});
 </script>
 </body>
 </html>
