@@ -42,7 +42,7 @@ td select{max-width:140px;padding:8px;border:1px solid #ccd4c4;border-radius:5px
 <div class="stat"><small>BOOKING DIKONFIRMASI</small><strong id="confirmedCount">0</strong></div>
 <div class="stat"><small>NILAI BOOKING DIKONFIRMASI</small><strong id="revenue">Rp0</strong></div>
 </div>
-<div class="panel"><div class="toolbar"><h2>Daftar Reservasi</h2><span class="muted">Maksimal 100 data terbaru/terdekat</span></div><div class="table-wrap"><table><thead><tr><th>TANGGAL & JAM</th><th>PEMESAN</th><th>KONTAK</th><th>DURASI</th><th>TOTAL</th><th>STATUS BOOKING</th><th>PEMBAYARAN</th><th>BUKTI DP</th><th>VERIFIKASI</th></tr></thead><tbody id="bookingRows"><tr><td colspan="9" class="empty">Memuat data...</td></tr></tbody></table></div></div>
+<div class="panel"><div class="toolbar"><h2>Daftar Reservasi</h2><span class="muted">Maksimal 100 data terbaru/terdekat</span></div><div class="table-wrap"><table><thead><tr><th>KODE BOOKING</th><th>TANGGAL & JAM</th><th>PEMESAN</th><th>KONTAK</th><th>DURASI</th><th>TOTAL</th><th>STATUS BOOKING</th><th>PEMBAYARAN</th><th>BUKTI DP</th><th>VERIFIKASI</th></tr></thead><tbody id="bookingRows"><tr><td colspan="10" class="empty">Memuat data...</td></tr></tbody></table></div></div>
 </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -60,14 +60,14 @@ async function showDashboard(user){
  loginSection.classList.add("hidden");dashboard.classList.remove("hidden");await loadBookings();
 }
 async function loadBookings(){
- const tbody=document.getElementById("bookingRows");tbody.innerHTML='<tr><td colspan="9" class="empty">Memuat data...</td></tr>';
+ const tbody=document.getElementById("bookingRows");tbody.innerHTML='<tr><td colspan="10" class="empty">Memuat data...</td></tr>';
  const {data,error}=await db.from("bookings").select("*").order("booking_date",{ascending:true}).order("start_time",{ascending:true}).limit(100);
- if(error){tbody.innerHTML='<tr><td colspan="9" class="empty">Gagal memuat data. Periksa hak akses admin.</td></tr>';showNotice(error.message,true);return;}
+ if(error){tbody.innerHTML='<tr><td colspan="10" class="empty">Gagal memuat data. Periksa hak akses admin.</td></tr>';showNotice(error.message,true);return;}
  const rows=data||[];
  document.getElementById("pendingCount").textContent=rows.filter(x=>x.status==="pending").length;
  document.getElementById("confirmedCount").textContent=rows.filter(x=>x.status==="confirmed").length;
  document.getElementById("revenue").textContent=money(rows.filter(x=>x.status==="confirmed").reduce((s,x)=>s+Number(x.total_price),0));
- if(!rows.length){tbody.innerHTML='<tr><td colspan="9" class="empty">Belum ada booking.</td></tr>';return;}
+ if(!rows.length){tbody.innerHTML='<tr><td colspan="10" class="empty">Belum ada booking.</td></tr>';return;}
  const statuses=["pending","confirmed","rejected","cancelled"],payments=["unpaid","pending_verification","dp_paid","paid","refunded"];
  const proofUrls={};
  await Promise.all(rows.filter(x=>x.payment_proof_path).map(async row=>{
@@ -79,7 +79,7 @@ async function loadBookings(){
  const opts=(items,current)=>items.map(v=>'<option value="'+v+'" '+(v===current?"selected":"")+'>'+v.toUpperCase()+'</option>').join("");
  const proof=proofUrls[row.id]?'<a class="proof-link" href="'+proofUrls[row.id]+'" target="_blank" rel="noopener"><img class="proof-thumb" src="'+proofUrls[row.id]+'" alt="Bukti pembayaran">LIHAT BUKTI ↗</a>':(row.payment_status==="pending_verification"?"GAGAL MEMUAT":"BELUM ADA");
  const verify=row.payment_status==="pending_verification"&&row.payment_proof_path?'<button class="verify-btn" data-action="approve" data-id="'+row.id+'">SETUJUI DP</button><button class="reject-btn" data-action="reject" data-id="'+row.id+'">TOLAK</button>':'—';
- return '<tr><td><b>'+date+'</b><br>'+String(row.start_time).slice(0,5)+' WIB</td><td>'+escapeHtml(row.customer_name)+'<br><small>'+escapeHtml(row.notes||"")+'</small></td><td>'+escapeHtml(row.customer_phone)+'</td><td>'+row.duration_hours+' jam</td><td><b>'+money(row.total_price)+'</b><br><small>DP '+money(row.dp_required)+'</small></td><td><select data-id="'+row.id+'" data-field="status">'+opts(statuses,row.status)+'</select></td><td><select data-id="'+row.id+'" data-field="payment_status">'+opts(payments,row.payment_status)+'</select></td><td>'+proof+'</td><td class="verify-actions">'+verify+'</td></tr>';
+ return '<tr><td><b>'+escapeHtml(row.booking_code||"-")+'</b></td><td><b>'+date+'</b><br>'+String(row.start_time).slice(0,5)+' WIB</td><td>'+escapeHtml(row.customer_name)+'<br><small>'+escapeHtml(row.notes||"")+'</small></td><td>'+escapeHtml(row.customer_phone)+'</td><td>'+row.duration_hours+' jam</td><td><b>'+money(row.total_price)+'</b><br><small>DP '+money(row.dp_required)+'</small></td><td><select data-id="'+row.id+'" data-field="status">'+opts(statuses,row.status)+'</select></td><td><select data-id="'+row.id+'" data-field="payment_status">'+opts(payments,row.payment_status)+'</select></td><td>'+proof+'</td><td class="verify-actions">'+verify+'</td></tr>';
  }).join("");
  tbody.querySelectorAll('select').forEach(select=>select.addEventListener("change",async()=>{
   const {error}=await db.from("bookings").update({[select.dataset.field]:select.value}).eq("id",select.dataset.id);
