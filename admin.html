@@ -61,10 +61,10 @@ td select{max-width:140px;padding:8px;border:1px solid #ccd4c4;border-radius:5px
 </div>
 <div class="panel"><div class="toolbar"><h2>Daftar Reservasi</h2><span class="muted">Maksimal 100 data terbaru/terdekat</span></div><div class="table-wrap"><table><thead><tr><th>KODE BOOKING</th><th>TANGGAL & JAM</th><th>PEMESAN</th><th>KONTAK</th><th>DURASI</th><th>TOTAL</th><th>STATUS BOOKING</th><th>PEMBAYARAN</th><th>BUKTI DP</th><th>VERIFIKASI</th></tr></thead><tbody id="bookingRows"><tr><td colspan="10" class="empty">Memuat data...</td></tr></tbody></table></div></div>
 <div class="panel" id="memberManagement">
-<div class="toolbar"><div><h2>Manajemen Member</h2><span class="muted">Cari member, lihat aktivitas booking, dan atur poin serta level keanggotaan.</span></div><button class="secondary" id="refreshMembers" type="button">MUAT ULANG MEMBER</button></div>
-<div class="member-admin-summary"><div><small>TOTAL MEMBER TERDAFTAR</small><strong id="adminMemberCount">0</strong></div><div><small>PROGRAM LEVEL</small><strong>4 LEVEL</strong></div><div><small>POIN</small><strong>MANUAL</strong></div></div>
+<div class="toolbar"><div><h2>Manajemen Member</h2><span class="muted">Cari member, lihat aktivitas booking, dan kelola penyesuaian poin. Level dihitung otomatis.</span></div><button class="secondary" id="refreshMembers" type="button">MUAT ULANG MEMBER</button></div>
+<div class="member-admin-summary"><div><small>TOTAL MEMBER TERDAFTAR</small><strong id="adminMemberCount">0</strong></div><div><small>PROGRAM LEVEL</small><strong>4 LEVEL</strong></div><div><small>POIN</small><strong>OTOMATIS</strong></div></div>
 <input id="memberSearch" type="search" placeholder="Cari nama, kode member, atau nomor WhatsApp..." aria-label="Cari member">
-<p class="muted">Perubahan poin dan level dicatat sebagai tindakan admin. Poin tidak diberikan otomatis sebelum aturan loyalitas ditetapkan.</p>
+<p class="muted">Poin booking diberikan otomatis setelah pembayaran berstatus LUNAS: 2 poin per Rp10.000. DP belum mendapat poin. Level otomatis: Bronze 0–499, Silver 500–1.499, Gold 1.500–2.999, Platinum ≥3.000. Penyesuaian poin manual tetap dicatat.</p>
 <div class="table-wrap"><table class="member-table"><thead><tr><th>MEMBER</th><th>WHATSAPP</th><th>POIN</th><th>LEVEL</th><th>TOTAL BOOKING</th><th>TERDAFTAR</th><th>ATUR BENEFIT</th></tr></thead><tbody id="memberRows"><tr><td colspan="7" class="empty">Memuat member...</td></tr></tbody></table></div>
 </div></section>
 </main>
@@ -233,18 +233,18 @@ function renderMembers(){
  if(!rows.length){memberRows.innerHTML='<tr><td colspan="7" class="empty">Tidak ada member yang cocok.</td></tr>';return;}
  memberRows.innerHTML=rows.map(m=>{
   const created=new Date(m.created_at).toLocaleDateString("id-ID",{day:"2-digit",month:"short",year:"numeric"});
-  return '<tr><td><b>'+escapeHtml(m.full_name||"Tanpa nama")+'</b><br><small class="member-code">'+escapeHtml(m.member_code||"")+'</small></td><td>'+escapeHtml(m.phone||"-")+'</td><td><b>'+Number(m.points||0).toLocaleString("id-ID")+'</b> poin</td><td><b>'+escapeHtml(m.tier||"BRONZE")+'</b></td><td>'+Number(m.booking_count||0)+'</td><td>'+created+'</td><td class="member-admin-tools"><label><small>Perubahan poin (+/-)</small><input type="number" step="1" min="-100000" max="100000" value="0" data-points="'+m.id+'"></label><label><small>Level member</small><select data-tier="'+m.id+'"><option value="">Tidak diubah</option>'+["BRONZE","SILVER","GOLD","PLATINUM"].map(t=>'<option value="'+t+'" '+(m.tier===t?"selected":"")+'>'+t+'</option>').join("")+'</select></label><label><small>Alasan perubahan</small><input type="text" maxlength="250" placeholder="Contoh: bonus loyalitas" data-reason="'+m.id+'"></label><button class="member-save" type="button" data-save-member="'+m.id+'">SIMPAN PERUBAHAN</button></td></tr>';
+  return '<tr><td><b>'+escapeHtml(m.full_name||"Tanpa nama")+'</b><br><small class="member-code">'+escapeHtml(m.member_code||"")+'</small></td><td>'+escapeHtml(m.phone||"-")+'</td><td><b>'+Number(m.points||0).toLocaleString("id-ID")+'</b> poin</td><td><b>'+escapeHtml(m.tier||"BRONZE")+'</b></td><td>'+Number(m.booking_count||0)+'</td><td>'+created+'</td><td class="member-admin-tools"><label><small>Perubahan poin (+/-)</small><input type="number" step="1" min="-100000" max="100000" value="0" data-points="'+m.id+'"></label><label><small>Alasan perubahan</small><input type="text" maxlength="250" placeholder="Contoh: bonus loyalitas" data-reason="'+m.id+'"></label><button class="member-save" type="button" data-save-member="'+m.id+'">SIMPAN PERUBAHAN</button></td></tr>';
  }).join("");
  memberRows.querySelectorAll("[data-save-member]").forEach(btn=>btn.addEventListener("click",async()=>{
-  const id=btn.dataset.saveMember,delta=Number(memberRows.querySelector('[data-points="'+id+'"]').value||0),tier=memberRows.querySelector('[data-tier="'+id+'"]').value||null,reason=memberRows.querySelector('[data-reason="'+id+'"]').value.trim();
+  const id=btn.dataset.saveMember,delta=Number(memberRows.querySelector('[data-points="'+id+'"]').value||0),reason=memberRows.querySelector('[data-reason="'+id+'"]').value.trim();
   if(!Number.isInteger(delta)||Math.abs(delta)>100000){showNotice("Perubahan poin harus bilangan bulat antara -100.000 sampai 100.000.",true);return;}
-  if(delta===0&&tier===null){showNotice("Tidak ada perubahan yang dipilih.",true);return;}
+  if(delta===0){showNotice("Masukkan perubahan poin selain nol.",true);return;}
   if(reason.length<3){showNotice("Isi alasan perubahan minimal 3 karakter.",true);return;}
-  if(!confirm("Simpan perubahan poin/level untuk "+(adminMemberCache.find(x=>x.id===id)?.full_name||"member")+"?"))return;
+  if(!confirm("Simpan perubahan poin untuk "+(adminMemberCache.find(x=>x.id===id)?.full_name||"member")+"?"))return;
   btn.disabled=true;btn.textContent="MENYIMPAN...";
-  const {data,error}=await db.rpc("admin_update_member_rewards",{p_member_id:id,p_points_delta:delta,p_new_tier:tier,p_reason:reason});
+  const {data,error}=await db.rpc("admin_update_member_rewards",{p_member_id:id,p_points_delta:delta,p_new_tier:null,p_reason:reason});
   if(error){showNotice("Perubahan gagal: "+error.message,true);btn.disabled=false;btn.textContent="SIMPAN PERUBAHAN";return;}
-  showNotice("Benefit member berhasil diperbarui. Poin sekarang: "+Number(data?.[0]?.points??0).toLocaleString("id-ID")+".");
+  showNotice("Poin member berhasil diperbarui. Saldo sekarang: "+Number(data?.[0]?.points??0).toLocaleString("id-ID")+".");
   await loadMembers();
  }));
 }
