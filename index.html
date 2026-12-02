@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=calendar-stage-2">
+  <link rel="stylesheet" href="style.css?v=booking-recovery-1">
 </head>
 <body>
   <div class="announcement"><span class="pulse"></span> OPEN BOOKING SETIAP HARI <span class="announce-divider">/</span> MAIN BARENG, MENANG BARENG</div>
@@ -55,6 +55,15 @@
         <button class="btn btn-dark booking-submit" type="submit">LANJUT KE PEMBAYARAN DP <span>↗</span></button>
         <p class="form-note" id="bookingMessage" aria-live="polite">* Setelah data dikirim, lanjutkan pembayaran DP minimal 30% dan unggah bukti. Jadwal ditahan 15 menit sebelum bukti dikirim.</p>
       </form>
+      <section class="resume-booking" id="resumeBookingPanel">
+        <div><span class="section-kicker">SUDAH PUNYA KODE BOOKING?</span><h3>LANJUTKAN <em>PEMBAYARAN.</em></h3><p>Jika halaman tertutup sebelum mengunggah bukti DP, masukkan kode booking dan nomor WhatsApp yang sama untuk melanjutkan.</p></div>
+        <form id="resumeBookingForm" class="resume-booking-form">
+          <label>KODE BOOKING<input id="resumeBookingCode" type="text" maxlength="40" placeholder="Masukkan kode booking" autocomplete="off" required></label>
+          <label>NO. WHATSAPP<input id="resumeBookingPhone" type="tel" inputmode="tel" placeholder="Nomor saat booking" required></label>
+          <button class="btn btn-dark" type="submit" id="resumeBookingButton">CARI & LANJUTKAN ↗</button>
+        </form>
+        <p id="resumeBookingMessage" class="form-note" aria-live="polite"></p>
+      </section>
       <section id="paymentStep" class="payment-step" hidden aria-live="polite">
         <div class="payment-step-head"><span class="section-kicker">STEP 02 / PEMBAYARAN DP</span><h3>SELESAIKAN <em>PEMBAYARAN.</em></h3><p>Bayar DP minimal 30% dari total sewa, lalu unggah bukti pembayaran untuk dikirim ke admin.</p></div>
         <div class="payment-summary"><div><small>KODE BOOKING</small><strong id="draftBookingCode">—</strong></div><button type="button" id="copyDraftCode" class="copy-code-btn">SALIN KODE</button></div>
@@ -85,6 +94,6 @@
   </main>
   <footer class="footer"><a class="brand footer-brand" href="#home"><span class="brand-mark">V<span>35</span></span><span class="brand-name">ARENA<small>MINI SOCCER CLUB</small></span></a><p>GOOD GAME. GREAT MEMORIES.</p><div><a href="#about">ABOUT</a><a href="#booking">BOOKING</a><a href="#location">LOCATION</a></div><small>© <span id="year"></span> V35 ARENA. ALL RIGHTS RESERVED.</small></footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=calendar-stage-2"></script>
+  <script src="script.js?v=booking-recovery-1"></script>
 </body>
 </html>
