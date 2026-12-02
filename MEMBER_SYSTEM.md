@@ -26,9 +26,8 @@ Pastikan Email provider aktif. Jika konfirmasi email aktif, member harus membuka
 
 ## Tahap berikutnya
 1. Halaman admin untuk daftar dan detail member.
-2. Aturan pemberian poin hanya setelah pembayaran booking diverifikasi.
-3. Level Bronze/Silver/Gold/Platinum dan benefit yang ditetapkan admin.
-4. Pengujian penuh daftar → verifikasi email → login → booking member → riwayat.
+2. Uji penuh alur pembayaran booking lunas → pemberian poin otomatis → perubahan level → riwayat member.
+3. Tetapkan benefit khusus tiap level jika program promosi sudah siap.
 
 ## Manajemen member oleh admin
 
@@ -40,4 +39,20 @@ Di halaman `admin.html` tersedia panel Manajemen Member:
 - Setiap perubahan poin tersimpan di `private.member_point_transactions` bersama admin, alasan, delta, dan saldo setelah perubahan.
 - Operasi administratif memakai RPC yang memeriksa `app_metadata.role = 'admin'`. Fungsi SECURITY DEFINER berada di schema `private`; wrapper publik berjalan sebagai SECURITY INVOKER. Role anon tidak diberi hak eksekusi.
 
-**Catatan:** poin belum diberikan otomatis setelah booking lunas. Admin saat ini mengelola poin secara manual sampai aturan loyalitas disepakati.
+## Program loyalitas otomatis
+
+Aturan yang aktif:
+- Booking tamu tanpa akun tetap dapat dipesan, tetapi tidak mengumpulkan poin.
+- Member mendapat **2 poin untuk setiap Rp10.000** nilai booking yang sudah lunas.
+- Poin hanya diberikan ketika `bookings.status = confirmed` dan `bookings.payment_status = paid`. Status `dp_paid` (baru membayar DP) tidak menghasilkan poin.
+- Perhitungan menggunakan nilai `total_price` booking lunas dan dibulatkan ke bawah per kelipatan Rp10.000. Contoh: Rp250.000 = 50 poin; Rp255.000 = 50 poin.
+- Pemberian poin dijalankan oleh trigger database, bukan browser. Ledger memiliki indeks unik per booking sehingga konfirmasi berulang tidak menggandakan poin.
+- Level dihitung ulang otomatis setiap kali poin otomatis atau penyesuaian admin berubah:
+  - BRONZE: 0–499 poin
+  - SILVER: 500–1.499 poin
+  - GOLD: 1.500–2.999 poin
+  - PLATINUM: 3.000 poin atau lebih
+- Penyesuaian poin manual oleh admin tetap tersedia dan tercatat dalam ledger. Admin tidak lagi dapat memilih level secara manual.
+- Booking yang sudah lunas sebelum fitur ini dipasang tidak mendapat poin secara retroaktif.
+
+Konfigurasi program tersimpan di `private.member_loyalty_settings` dan tidak dapat diakses langsung oleh browser. Untuk mengubah rate atau ambang level, ubah konfigurasi melalui migrasi SQL yang diaudit.
