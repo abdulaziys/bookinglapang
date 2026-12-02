@@ -19,6 +19,13 @@ const localToday = dateString(jakartaNow());
 dateInput.min = localToday;
 dateInput.value = localToday;
 dateInput.max = (() => { const d=jakartaNow(); d.setDate(d.getDate()+90); return dateString(d); })();
+ // Pastikan setiap tombol slot memiliki opsi yang valid pada select tersembunyi.
+ for(let hour=7;hour<=22;hour++){
+   const option=document.createElement("option");
+   option.value=String(hour).padStart(2,"0")+":00";
+   option.textContent=option.value;
+   timeInput.appendChild(option);
+ }
 document.getElementById("year").textContent = new Date().getFullYear();
 
 const rupiah = value => new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(value);
