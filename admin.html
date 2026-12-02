@@ -75,7 +75,7 @@ function showNotice(text,isError=false){notice.textContent=text;notice.classList
 let dashboardLoading=false,dashboardReady=false;
 // Helper tanggal harus tersedia sebelum kalender admin diinisialisasi.
 const jakartaDate=()=>new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Jakarta"}));
-const dateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")).join("-");
+const dateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
 const todayKey=dateKey(jakartaDate());
 const adminMaxDate=(()=>{const d=jakartaDate();d.setDate(d.getDate()+90);return dateKey(d);})();
 async function showDashboard(user){
