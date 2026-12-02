@@ -31,6 +31,7 @@ document.getElementById("year").textContent = new Date().getFullYear();
 const rupiah = value => new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(value);
 let bookedSlots = [];
 let slotsLoaded = false;
+let selectedTime = "";
 let loadingSlots = false;
 
 function overlaps(startA,endA,startB,endB){return startA<endB && endA>startB;}
@@ -55,7 +56,7 @@ function updateEstimate(){
 function renderSlots(){
  if(!slotsContainer)return;
  const duration=Number(durationInput.value||1);
- const selected=timeInput.value;
+ const selected=selectedTime || timeInput.value;
  slotsContainer.innerHTML="";
  for(let hour=7;hour<=22;hour++){
    const value=String(hour).padStart(2,"0")+":00";
@@ -63,6 +64,7 @@ function renderSlots(){
    button.type="button";
    button.className="time-slot";
    button.textContent=value;
+   button.dataset.time=value;
    const booked=slotIsBooked(hour,duration);
    const past=isPastSlot(hour);
    const beyond=hour+duration>23;
@@ -77,11 +79,6 @@ function renderSlots(){
      button.classList.add("available");button.innerHTML=value+"<small>TERSEDIA</small>";
      button.setAttribute("aria-label",value+" tersedia");
      if(selected===value)button.classList.add("selected");
-     button.addEventListener("click",()=>{
-       timeInput.value=value;
-       renderSlots();
-       updateEstimate();
-     });
    }
    slotsContainer.appendChild(button);
  }
@@ -90,7 +87,7 @@ function renderSlots(){
 async function loadBookedSlots(){
  const date=dateInput.value;
  if(!date)return;
- loadingSlots=true;slotsLoaded=false;timeInput.value="";
+ loadingSlots=true;slotsLoaded=false;selectedTime="";timeInput.value="";
  slotMessage.textContent="Memuat jadwal dari V35 ARENA...";
  renderSlots();updateEstimate();
  const {data,error}=await supabaseClient.rpc("get_booked_slots",{p_booking_date:date});
@@ -105,11 +102,20 @@ async function loadBookedSlots(){
  slotMessage.textContent=bookedSlots.length?"Jam berwarna merah sudah dipesan atau sedang menunggu konfirmasi. Pilih jam hijau yang tersedia.":"Belum ada booking pada tanggal ini. Semua jam yang memenuhi durasi tersedia.";
  renderSlots();
 }
+// Delegated click handler: reliable on mobile and after every slot re-render.
+slotsContainer.addEventListener("click",(event)=>{
+ const button=event.target.closest("button.time-slot");
+ if(!button || button.disabled || !button.classList.contains("available")) return;
+ selectedTime=button.dataset.time || "";
+ timeInput.value=selectedTime;
+ renderSlots();
+ updateEstimate();
+});
 dateInput.addEventListener("change",loadBookedSlots);
 durationInput.addEventListener("change",()=>{
  if(timeInput.value){
    const hour=Number(timeInput.value.split(":")[0]);
-   if(slotIsBooked(hour,Number(durationInput.value))||hour+Number(durationInput.value)>23)timeInput.value="";
+   if(slotIsBooked(hour,Number(durationInput.value))||hour+Number(durationInput.value)>23){timeInput.value="";selectedTime="";}
  }
  renderSlots();updateEstimate();
 });
@@ -127,7 +133,7 @@ form.addEventListener("submit",async event=>{
  event.preventDefault();
  const name=document.getElementById("customerName").value.trim();
  const phone=document.getElementById("customerPhone").value.trim();
- const date=dateInput.value,time=timeInput.value,duration=Number(durationInput.value);
+ const date=dateInput.value,time=selectedTime||timeInput.value,duration=Number(durationInput.value);
  const notes=document.getElementById("bookingNotes").value.trim()||null;
  if(!name||!phone||!date||!time){messageBox.textContent="Lengkapi nama, nomor WhatsApp, tanggal, dan pilih jam yang tersedia.";return;}
  const digits=phone.replace(/[^0-9]/g,"");
@@ -150,7 +156,7 @@ form.addEventListener("submit",async event=>{
    const dateLabel=new Date(date+"T00:00:00").toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
    messageBox.textContent=`Booking berhasil disimpan! Kode: ${bookingId}. ${dateLabel}, pukul ${time}, ${duration} jam. Total ${rupiah(savedTotal)}. Status: MENUNGGU KONFIRMASI. Slot ditahan 15 menit.`;
    messageBox.classList.add("booking-success");
-   form.reset();dateInput.value=localToday;durationInput.value="1";timeInput.value="";
+   form.reset();dateInput.value=localToday;durationInput.value="1";timeInput.value="";selectedTime="";
    await loadBookedSlots();updateEstimate();
  }catch(error){
    console.error("V35 booking error:",error);
