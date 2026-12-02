@@ -37,9 +37,13 @@ Catatan: database tidak diubah pada tahap ini. Pemeriksaan bentrok di server mel
 
 ## Tahap 5 — Pemulihan proses booking pelanggan
 
-- Simpan referensi draft booking secara aman agar pelanggan dapat melanjutkan proses setelah halaman tertutup.
-- Sediakan pemeriksaan status booking berdasarkan kode dan nomor WhatsApp.
-- Jangan menyimpan bukti pembayaran atau data sensitif di penyimpanan browser yang tidak diperlukan.
+- [x] Form pemulihan booking menggunakan kode booking dan nomor WhatsApp.
+- [x] RPC mengembalikan ID booking hanya setelah kedua kredensial cocok.
+- [x] Booking pending yang belum kedaluwarsa dapat melanjutkan pembayaran dan unggah bukti.
+- [x] Booking yang sudah mengirim bukti diarahkan ke status/struk, bukan mengirim ulang bukti.
+- [x] Booking kedaluwarsa, dibatalkan, atau ditolak tidak dapat melanjutkan pembayaran.
+- [x] Tidak menyimpan nomor telepon, ID booking, atau bukti pembayaran di localStorage/sessionStorage.
+- [ ] Uji langsung dengan booking percobaan di Android, termasuk reload halaman sebelum upload bukti.
 
 ## Tahap 6 — Pengujian sebelum peluncuran
 
