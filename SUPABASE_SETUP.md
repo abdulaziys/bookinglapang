@@ -25,6 +25,18 @@ where email = 'admin@contoh.com';
 
 Jangan memberi role admin dari `user_metadata` atau dari kode browser. Role harus diatur dari dashboard/SQL Editor yang hanya dapat diakses pengelola project.
 
+## Pemulihan booking pelanggan
+
+Jika halaman booking tertutup setelah kode booking dibuat, pelanggan dapat membuka halaman utama lalu memakai bagian **Sudah punya kode booking? Lanjutkan pembayaran**. Masukkan kode booking dan nomor WhatsApp yang sama seperti saat memesan.
+
+- RPC `get_customer_booking` mencocokkan kode booking dan nomor WhatsApp.
+- Booking pending yang belum kedaluwarsa dapat membuka kembali panel QRIS dan unggah bukti.
+- Booking yang bukti DP-nya sudah dikirim akan diarahkan ke halaman riwayat.
+- Booking kedaluwarsa atau dibatalkan tidak dapat melanjutkan pembayaran.
+- RPC hanya mengembalikan data yang diperlukan untuk pemulihan; tidak mengembalikan nomor telepon atau lokasi file bukti.
+
+SQL perubahan fungsi tersimpan di `supabase/booking_recovery.sql` dan sudah diterapkan pada project aktif.
+
 ## Keamanan
 - Frontend menggunakan Supabase publishable key. Key ini memang boleh ada di browser, karena RLS tetap membatasi akses.
 - Jangan pernah menaruh service_role / secret key atau database password di file website.
