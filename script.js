@@ -38,7 +38,39 @@ let loadingSlots = false;
 let slotRequestId = 0;
 const bookingSubmitButton = form.querySelector("button[type='submit']");
 const refreshSlotsButton = document.getElementById("refreshSlots");
+const calendarDays=document.getElementById("calendarDays"),calendarMonthLabel=document.getElementById("calendarMonthLabel"),calendarStatus=document.getElementById("calendarStatus"),calendarPrev=document.getElementById("calendarPrev"),calendarNext=document.getElementById("calendarNext");
+let calendarMonth=new Date(jakartaNow().getFullYear(),jakartaNow().getMonth(),1),calendarRequestId=0,calendarAvailability=new Map();
 
+function renderCalendar(){
+ if(!calendarDays)return;
+ const y=calendarMonth.getFullYear(),m=calendarMonth.getMonth(),today=jakartaNow();today.setHours(0,0,0,0);
+ const todayKey=dateString(today),maxDate=new Date(today);maxDate.setDate(maxDate.getDate()+90);const maxKey=dateString(maxDate);
+ calendarMonthLabel.textContent=calendarMonth.toLocaleDateString("id-ID",{month:"long",year:"numeric"});
+ calendarPrev.disabled=dateString(new Date(y,m,0))<todayKey;calendarNext.disabled=dateString(new Date(y,m+1,1))>maxKey;
+ calendarDays.innerHTML="";
+ for(let i=0;i<new Date(y,m,1).getDay();i++){const e=document.createElement("span");e.className="calendar-empty";calendarDays.appendChild(e);}
+ for(let d=1;d<=new Date(y,m+1,0).getDate();d++){
+  const key=dateString(new Date(y,m,d)),count=calendarAvailability.get(key),b=document.createElement("button");b.type="button";b.className="calendar-day";b.textContent=d;b.dataset.date=key;
+  if(key<todayKey||key>maxKey){b.disabled=true;b.classList.add("out-range");}
+  else if(count===undefined){b.disabled=true;b.classList.add("checking");}
+  else if(count===0){b.disabled=true;b.classList.add("full");b.setAttribute("aria-label",d+" penuh");}
+  else{b.classList.add("has-slots");b.setAttribute("aria-label",d+" tersedia, "+count+" slot awal kosong");}
+  if(key===dateInput.value)b.classList.add("chosen");calendarDays.appendChild(b);
+ }
+}
+async function loadCalendar(){
+ const request=++calendarRequestId,y=calendarMonth.getFullYear(),m=calendarMonth.getMonth(),start=new Date(y,m,1),days=new Date(y,m+1,0).getDate();
+ calendarAvailability=new Map();renderCalendar();calendarStatus.textContent="Memuat ketersediaan tanggal...";
+ const {data,error}=await supabaseClient.rpc("get_booking_calendar",{p_start_date:dateString(start),p_days:days});
+ if(request!==calendarRequestId)return;
+ if(error){calendarStatus.textContent="Status kalender tidak dapat dimuat. Gunakan kolom tanggal sebagai alternatif.";console.error("V35 calendar error:",error);return;}
+ (data||[]).forEach(r=>calendarAvailability.set(String(r.booking_date).slice(0,10),Number(r.available_slots)));
+ calendarStatus.textContent="Pilih tanggal tersedia. Jam dan durasi akan diperiksa kembali setelah tanggal dipilih.";renderCalendar();
+}
+calendarDays.addEventListener("click",e=>{const b=e.target.closest("button[data-date]");if(!b||b.disabled)return;dateInput.value=b.dataset.date;dateInput.dispatchEvent(new Event("change",{bubbles:true}));renderCalendar();});
+calendarPrev.addEventListener("click",()=>{if(calendarPrev.disabled)return;calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()-1,1);loadCalendar();});
+calendarNext.addEventListener("click",()=>{if(calendarNext.disabled)return;calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+1,1);loadCalendar();});
+dateInput.addEventListener("change",renderCalendar);
 function overlaps(startA,endA,startB,endB){return startA<endB && endA>startB;}
 function isPastSlot(hour){
  const now=jakartaNow(), selected=dateInput.value;
@@ -224,4 +256,4 @@ document.getElementById("paymentProofForm").addEventListener("submit",async even
  finally{btn.disabled=false;btn.innerHTML='KIRIM BUKTI KE ADMIN <span>↗</span>';}
 });
 
-renderSlots();updateEstimate();loadBookedSlots({resetSelection:true});
+renderSlots();updateEstimate();loadBookedSlots({resetSelection:true});loadCalendar();
