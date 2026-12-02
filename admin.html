@@ -22,7 +22,7 @@ button{border:0;border-radius:6px;padding:12px 17px;background:var(--lime);font-
 .toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
 .table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:850px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #e5e9e0;font-size:12px;vertical-align:middle}th{font-size:10px;letter-spacing:1px;color:#65705f}
 td select{max-width:140px;padding:8px;border:1px solid #ccd4c4;border-radius:5px;background:#fff;font-size:11px}
-.proof-link{display:inline-block;padding:8px 10px;background:#eaf3df;color:#29451f;border-radius:5px;font-weight:900;text-decoration:none;font-size:10px}.verify-actions{min-width:150px}.verify-btn,.reject-btn{display:block;width:100%;margin:3px 0;padding:8px 9px;font-size:10px}.reject-btn{background:#fce8e5;color:#8a2820}.empty{text-align:center;padding:30px;color:#7b8575}
+.proof-link{display:inline-flex;flex-direction:column;align-items:flex-start;gap:6px;padding:8px 10px;background:#eaf3df;color:#29451f;border-radius:5px;font-weight:900;text-decoration:none;font-size:10px}.proof-thumb{display:block;width:92px;height:72px;object-fit:cover;border:1px solid #dce3d5;border-radius:4px}.verify-actions{min-width:150px}.verify-btn,.reject-btn{display:block;width:100%;margin:3px 0;padding:8px 9px;font-size:10px}.reject-btn{background:#fce8e5;color:#8a2820}.empty{text-align:center;padding:30px;color:#7b8575}
 @media(max-width:600px){header{padding:16px}.brand{font-size:18px}main{margin:22px auto}.panel{padding:17px}.stats{grid-template-columns:1fr}.toolbar h2{font-size:19px}}
 </style>
 </head>
@@ -77,7 +77,7 @@ async function loadBookings(){
  tbody.innerHTML=rows.map(row=>{
  const date=new Date(row.booking_date+"T00:00:00").toLocaleDateString("id-ID",{day:"2-digit",month:"short",year:"numeric"});
  const opts=(items,current)=>items.map(v=>'<option value="'+v+'" '+(v===current?"selected":"")+'>'+v.toUpperCase()+'</option>').join("");
- const proof=proofUrls[row.id]?'<a class="proof-link" href="'+proofUrls[row.id]+'" target="_blank" rel="noopener">LIHAT BUKTI ↗</a>':(row.payment_status==="pending_verification"?"GAGAL MEMUAT":"BELUM ADA");
+ const proof=proofUrls[row.id]?'<a class="proof-link" href="'+proofUrls[row.id]+'" target="_blank" rel="noopener"><img class="proof-thumb" src="'+proofUrls[row.id]+'" alt="Bukti pembayaran">LIHAT BUKTI ↗</a>':(row.payment_status==="pending_verification"?"GAGAL MEMUAT":"BELUM ADA");
  const verify=row.payment_status==="pending_verification"&&row.payment_proof_path?'<button class="verify-btn" data-action="approve" data-id="'+row.id+'">SETUJUI DP</button><button class="reject-btn" data-action="reject" data-id="'+row.id+'">TOLAK</button>':'—';
  return '<tr><td><b>'+date+'</b><br>'+String(row.start_time).slice(0,5)+' WIB</td><td>'+escapeHtml(row.customer_name)+'<br><small>'+escapeHtml(row.notes||"")+'</small></td><td>'+escapeHtml(row.customer_phone)+'</td><td>'+row.duration_hours+' jam</td><td><b>'+money(row.total_price)+'</b><br><small>DP '+money(row.dp_required)+'</small></td><td><select data-id="'+row.id+'" data-field="status">'+opts(statuses,row.status)+'</select></td><td><select data-id="'+row.id+'" data-field="payment_status">'+opts(payments,row.payment_status)+'</select></td><td>'+proof+'</td><td class="verify-actions">'+verify+'</td></tr>';
  }).join("");
