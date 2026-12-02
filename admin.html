@@ -22,7 +22,7 @@ button{border:0;border-radius:6px;padding:12px 17px;background:var(--lime);font-
 .toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
 .table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:850px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #e5e9e0;font-size:12px;vertical-align:middle}th{font-size:10px;letter-spacing:1px;color:#65705f}
 td select{max-width:140px;padding:8px;border:1px solid #ccd4c4;border-radius:5px;background:#fff;font-size:11px}
-.empty{text-align:center;padding:30px;color:#7b8575}
+.proof-link{display:inline-block;padding:8px 10px;background:#eaf3df;color:#29451f;border-radius:5px;font-weight:900;text-decoration:none;font-size:10px}.verify-actions{min-width:150px}.verify-btn,.reject-btn{display:block;width:100%;margin:3px 0;padding:8px 9px;font-size:10px}.reject-btn{background:#fce8e5;color:#8a2820}.empty{text-align:center;padding:30px;color:#7b8575}
 @media(max-width:600px){header{padding:16px}.brand{font-size:18px}main{margin:22px auto}.panel{padding:17px}.stats{grid-template-columns:1fr}.toolbar h2{font-size:19px}}
 </style>
 </head>
@@ -42,7 +42,7 @@ td select{max-width:140px;padding:8px;border:1px solid #ccd4c4;border-radius:5px
 <div class="stat"><small>BOOKING DIKONFIRMASI</small><strong id="confirmedCount">0</strong></div>
 <div class="stat"><small>NILAI BOOKING DIKONFIRMASI</small><strong id="revenue">Rp0</strong></div>
 </div>
-<div class="panel"><div class="toolbar"><h2>Daftar Reservasi</h2><span class="muted">Maksimal 100 data terbaru/terdekat</span></div><div class="table-wrap"><table><thead><tr><th>TANGGAL & JAM</th><th>PEMESAN</th><th>KONTAK</th><th>DURASI</th><th>TOTAL</th><th>STATUS BOOKING</th><th>PEMBAYARAN</th></tr></thead><tbody id="bookingRows"><tr><td colspan="7" class="empty">Memuat data...</td></tr></tbody></table></div></div>
+<div class="panel"><div class="toolbar"><h2>Daftar Reservasi</h2><span class="muted">Maksimal 100 data terbaru/terdekat</span></div><div class="table-wrap"><table><thead><tr><th>TANGGAL & JAM</th><th>PEMESAN</th><th>KONTAK</th><th>DURASI</th><th>TOTAL</th><th>STATUS BOOKING</th><th>PEMBAYARAN</th><th>BUKTI DP</th><th>VERIFIKASI</th></tr></thead><tbody id="bookingRows"><tr><td colspan="9" class="empty">Memuat data...</td></tr></tbody></table></div></div>
 </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -68,17 +68,37 @@ async function loadBookings(){
  document.getElementById("confirmedCount").textContent=rows.filter(x=>x.status==="confirmed").length;
  document.getElementById("revenue").textContent=money(rows.filter(x=>x.status==="confirmed").reduce((s,x)=>s+Number(x.total_price),0));
  if(!rows.length){tbody.innerHTML='<tr><td colspan="7" class="empty">Belum ada booking.</td></tr>';return;}
- const statuses=["pending","confirmed","rejected","cancelled"],payments=["unpaid","dp_paid","paid","refunded"];
+ const statuses=["pending","confirmed","rejected","cancelled"],payments=["unpaid","pending_verification","dp_paid","paid","refunded"];
+ const proofUrls={};
+ await Promise.all(rows.filter(x=>x.payment_proof_path).map(async row=>{
+   const {data}=await db.storage.from("v35-payment-proofs").createSignedUrl(row.payment_proof_path,3600);
+   if(data?.signedUrl)proofUrls[row.id]=data.signedUrl;
+ }));
  tbody.innerHTML=rows.map(row=>{
  const date=new Date(row.booking_date+"T00:00:00").toLocaleDateString("id-ID",{day:"2-digit",month:"short",year:"numeric"});
  const opts=(items,current)=>items.map(v=>'<option value="'+v+'" '+(v===current?"selected":"")+'>'+v.toUpperCase()+'</option>').join("");
- return '<tr><td><b>'+date+'</b><br>'+String(row.start_time).slice(0,5)+' WIB</td><td>'+escapeHtml(row.customer_name)+'<br><small>'+escapeHtml(row.notes||"")+'</small></td><td>'+escapeHtml(row.customer_phone)+'</td><td>'+row.duration_hours+' jam</td><td><b>'+money(row.total_price)+'</b></td><td><select data-id="'+row.id+'" data-field="status">'+opts(statuses,row.status)+'</select></td><td><select data-id="'+row.id+'" data-field="payment_status">'+opts(payments,row.payment_status)+'</select></td></tr>';
+ const proof=proofUrls[row.id]?'<a class="proof-link" href="'+proofUrls[row.id]+'" target="_blank" rel="noopener">LIHAT BUKTI ↗</a>':(row.payment_status==="pending_verification"?"GAGAL MEMUAT":"BELUM ADA");
+ const verify=row.payment_status==="pending_verification"&&row.payment_proof_path?'<button class="verify-btn" data-action="approve" data-id="'+row.id+'">SETUJUI DP</button><button class="reject-btn" data-action="reject" data-id="'+row.id+'">TOLAK</button>':'—';
+ return '<tr><td><b>'+date+'</b><br>'+String(row.start_time).slice(0,5)+' WIB</td><td>'+escapeHtml(row.customer_name)+'<br><small>'+escapeHtml(row.notes||"")+'</small></td><td>'+escapeHtml(row.customer_phone)+'</td><td>'+row.duration_hours+' jam</td><td><b>'+money(row.total_price)+'</b><br><small>DP '+money(row.dp_required)+'</small></td><td><select data-id="'+row.id+'" data-field="status">'+opts(statuses,row.status)+'</select></td><td><select data-id="'+row.id+'" data-field="payment_status">'+opts(payments,row.payment_status)+'</select></td><td>'+proof+'</td><td class="verify-actions">'+verify+'</td></tr>';
  }).join("");
- tbody.querySelectorAll("select").forEach(select=>select.addEventListener("change",async()=>{
+ tbody.querySelectorAll('select').forEach(select=>select.addEventListener("change",async()=>{
   const {error}=await db.from("bookings").update({[select.dataset.field]:select.value}).eq("id",select.dataset.id);
   if(error){showNotice("Gagal mengubah status: "+error.message,true);await loadBookings();return;}
   showNotice("Status booking berhasil diperbarui.");await loadBookings();
  }));
+ tbody.querySelectorAll('button[data-action]').forEach(button=>button.addEventListener("click",async()=>{
+  const id=button.dataset.id,approve=button.dataset.action==="approve";
+  const patch=approve
+   ?{status:"confirmed",payment_status:"dp_paid",payment_verified_at:new Date().toISOString(),payment_rejection_note:null}
+   :{status:"rejected",payment_status:"unpaid",payment_rejection_note:"Bukti pembayaran ditolak oleh admin. Silakan hubungi admin untuk informasi lebih lanjut."};
+  if(!approve&&!confirm("Tolak bukti pembayaran ini? Booking akan dibatalkan dan slot dilepas."))return;
+  button.disabled=true;
+  const {error}=await db.from("bookings").update(patch).eq("id",id);
+  if(error){showNotice("Gagal memperbarui verifikasi: "+error.message,true);await loadBookings();return;}
+  showNotice(approve?"DP berhasil diverifikasi. Booking dikonfirmasi.":"Bukti ditolak dan booking dibatalkan.");
+  await loadBookings();
+ }));
+
 }
 document.getElementById("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();loginNotice.textContent="Memeriksa akun...";
