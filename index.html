@@ -52,8 +52,15 @@
         <label>CATATAN (OPSIONAL)<input id="bookingNotes" type="text" maxlength="500" placeholder="Contoh: nama tim"></label>
         <div class="booking-estimate" id="bookingEstimate">Pilih jam untuk melihat estimasi harga.</div>
         <button class="btn btn-dark booking-submit" type="submit">SIMPAN BOOKING <span>↗</span></button>
-        <p class="form-note" id="bookingMessage" aria-live="polite">* Booking akan tersimpan sebagai menunggu konfirmasi selama 15 menit.</p>
+        <p class="form-note" id="bookingMessage" aria-live="polite">* Setelah data dikirim, lanjutkan pembayaran DP minimal 30% dan unggah bukti. Jadwal ditahan 15 menit sebelum bukti dikirim.</p>
       </form>
+      <section id="paymentStep" class="payment-step" hidden aria-live="polite">
+        <div class="payment-step-head"><span class="section-kicker">STEP 02 / PEMBAYARAN DP</span><h3>SELESAIKAN <em>PEMBAYARAN.</em></h3><p>Bayar DP minimal 30% dari total sewa, lalu unggah bukti pembayaran untuk dikirim ke admin.</p></div>
+        <div class="payment-summary"><div><small>KODE BOOKING</small><strong id="draftBookingCode">—</strong></div><button type="button" id="copyDraftCode" class="copy-code-btn">SALIN KODE</button></div>
+        <div class="payment-amount"><small>DP MINIMUM (30%)</small><strong id="draftDpAmount">Rp0</strong><span id="draftTotalAmount">Total sewa: Rp0</span></div>
+        <div class="qris-placeholder"><strong>QRIS V35 ARENA</strong><p>QRIS pembayaran akan ditampilkan di area ini. Silakan unggah kembali gambar QRIS milik V35 ARENA agar bisa dipasang pada halaman ini.</p></div>
+        <form id="paymentProofForm" class="payment-proof-form"><label>UNGGAH BUKTI PEMBAYARAN (JPG / PNG / WEBP)<input id="paymentProofFile" type="file" accept="image/jpeg,image/png,image/webp" required></label><p class="form-note">Ukuran maksimal 5 MB. Pastikan nominal DP dan tujuan pembayaran terlihat jelas.</p><button class="btn btn-dark booking-submit" id="sendProofButton" type="submit">KIRIM BUKTI KE ADMIN <span>↗</span></button><p id="paymentProofMessage" class="form-note" aria-live="polite"></p></form>
+      </section>
     </section>
 
     <section class="section about-section" id="about">
