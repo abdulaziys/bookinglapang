@@ -27,13 +27,21 @@ Catatan: database tidak diubah pada tahap ini. Pemeriksaan bentrok di server mel
 - Catat alasan dan siapa yang membuat blokir.
 - Rancang tabel dan kebijakan RLS sebelum implementasi database.
 
-## Tahap 4 — Pemulihan proses booking pelanggan
+## Tahap 4 — Kalender operasional admin
+
+- [x] Kalender bulanan khusus admin untuk rentang operasional 90 hari.
+- [x] Tandai tanggal yang memiliki booking dan/atau jadwal ditutup.
+- [x] Pilih tanggal untuk melihat rincian jam, kode booking, nama pelanggan, status, dan pembayaran.
+- [x] Muat data kalender melalui sesi admin; tidak menambah akses publik ke tabel booking.
+- [ ] Uji langsung dengan akun admin di Android dan desktop setelah GitHub Pages selesai deploy.
+
+## Tahap 5 — Pemulihan proses booking pelanggan
 
 - Simpan referensi draft booking secara aman agar pelanggan dapat melanjutkan proses setelah halaman tertutup.
 - Sediakan pemeriksaan status booking berdasarkan kode dan nomor WhatsApp.
 - Jangan menyimpan bukti pembayaran atau data sensitif di penyimpanan browser yang tidak diperlukan.
 
-## Tahap 5 — Pengujian sebelum peluncuran
+## Tahap 6 — Pengujian sebelum peluncuran
 
 - Booking siang dan malam, durasi 1–3 jam.
 - Batas jam operasional 07.00–23.00 WIB.
