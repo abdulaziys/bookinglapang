@@ -35,6 +35,9 @@ let bookedSlots = [];
 let slotsLoaded = false;
 let selectedTime = "";
 let loadingSlots = false;
+let slotRequestId = 0;
+const bookingSubmitButton = form.querySelector("button[type='submit']");
+const refreshSlotsButton = document.getElementById("refreshSlots");
 
 function overlaps(startA,endA,startB,endB){return startA<endB && endA>startB;}
 function isPastSlot(hour){
@@ -53,7 +56,7 @@ function updateEstimate(){
  const time=timeInput.value,duration=Number(durationInput.value||1);
  if(!time){estimate.textContent="Pilih jam tersedia untuk melihat estimasi harga.";return;}
  const hour=Number(time.split(":")[0]),rate=hour>=17?300000:250000;
- estimate.textContent=`Tarif ${hour>=17?"malam":"siang"}: ${rupiah(rate)}/jam · Total ${rupiah(rate*duration)}`;
+ estimate.textContent=`Jadwal dipilih: ${time} · Durasi: ${duration} jam · Tarif ${hour>=17?"malam":"siang"}: ${rupiah(rate)}/jam · Total ${rupiah(rate*duration)}`;
 }
 function renderSlots(){
  if(!slotsContainer)return;
@@ -86,23 +89,41 @@ function renderSlots(){
  }
  slotDateLabel.textContent=dateInput.value?new Date(dateInput.value+"T00:00:00").toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"}):"Pilih tanggal terlebih dahulu";
 }
-async function loadBookedSlots(){
+async function loadBookedSlots({resetSelection=false}={}){
  const date=dateInput.value;
  if(!date)return;
- loadingSlots=true;slotsLoaded=false;selectedTime="";timeInput.value="";
+ const requestId=++slotRequestId;
+ loadingSlots=true;slotsLoaded=false;
+ if(resetSelection){selectedTime="";timeInput.value="";}
  slotMessage.textContent="Memuat jadwal dari V35 ARENA...";
+ if(refreshSlotsButton){refreshSlotsButton.disabled=true;refreshSlotsButton.textContent="MEMUAT...";}
+ if(bookingSubmitButton)bookingSubmitButton.disabled=true;
  renderSlots();updateEstimate();
  const {data,error}=await supabaseClient.rpc("get_booked_slots",{p_booking_date:date});
+ // Abaikan respons lama jika pelanggan sudah mengganti tanggal atau memuat ulang jadwal.
+ if(requestId!==slotRequestId)return;
  loadingSlots=false;
+ if(refreshSlotsButton){refreshSlotsButton.disabled=false;refreshSlotsButton.textContent="↻ PERBARUI";}
+ if(bookingSubmitButton)bookingSubmitButton.disabled=false;
  if(error){
    bookedSlots=[];slotsLoaded=false;
-   slotMessage.textContent="Jadwal belum bisa dimuat. Periksa koneksi lalu coba pilih tanggal lagi.";
+   slotMessage.textContent="Jadwal gagal dimuat. Periksa koneksi, lalu tekan PERBARUI JADWAL.";
    console.error("V35 slot availability error:",error);
    renderSlots();return;
  }
  bookedSlots=data||[];slotsLoaded=true;
- slotMessage.textContent=bookedSlots.length?"Jam berwarna merah sudah dipesan atau sedang menunggu konfirmasi. Pilih jam hijau yang tersedia.":"Belum ada booking pada tanggal ini. Semua jam yang memenuhi durasi tersedia.";
- renderSlots();
+ if(selectedTime){
+   const selectedHour=Number(selectedTime.slice(0,2));
+   if(slotIsBooked(selectedHour,Number(durationInput.value||1))||selectedHour+Number(durationInput.value||1)>23){
+     selectedTime="";timeInput.value="";
+     slotMessage.textContent="Jadwal yang tadi dipilih sudah tidak tersedia. Silakan pilih jam lain.";
+   }else{
+     slotMessage.textContent="Jadwal berhasil diperbarui. Pilihan jam Anda masih tersedia.";
+   }
+ }else{
+   slotMessage.textContent=bookedSlots.length?"Jam merah sudah dipesan atau sedang menunggu konfirmasi. Pilih jam hijau yang tersedia.":"Belum ada booking pada tanggal ini. Semua jam yang memenuhi durasi tersedia.";
+ }
+ renderSlots();updateEstimate();
 }
 // Delegated click handler: reliable on mobile and after every slot re-render.
 slotsContainer.addEventListener("click",(event)=>{
@@ -113,7 +134,8 @@ slotsContainer.addEventListener("click",(event)=>{
  renderSlots();
  updateEstimate();
 });
-dateInput.addEventListener("change",loadBookedSlots);
+dateInput.addEventListener("change",()=>loadBookedSlots({resetSelection:true}));
+if(refreshSlotsButton)refreshSlotsButton.addEventListener("click",()=>loadBookedSlots());
 durationInput.addEventListener("change",()=>{
  if(timeInput.value){
    const hour=Number(timeInput.value.split(":")[0]);
@@ -138,12 +160,13 @@ form.addEventListener("submit",async event=>{
  const date=dateInput.value,time=selectedTime||timeInput.value,duration=Number(durationInput.value);
  const notes=document.getElementById("bookingNotes").value.trim()||null;
  if(!name||!phone||!date||!time){messageBox.textContent="Lengkapi nama, nomor WhatsApp, tanggal, dan pilih jam yang tersedia.";return;}
+ if(!slotsLoaded||loadingSlots){messageBox.textContent="Jadwal belum siap. Tunggu sampai jadwal selesai dimuat, lalu coba lagi.";return;}
  const digits=phone.replace(/[^0-9]/g,"");
  if(digits.length<9||digits.length>15){messageBox.textContent="Periksa kembali nomor WhatsApp (9–15 digit).";return;}
  const startHour=Number(time.split(":")[0]);
  if(startHour+duration>23||slotIsBooked(startHour,duration)){messageBox.textContent="Jadwal tersebut sudah tidak tersedia. Silakan pilih jam lain.";await loadBookedSlots();return;}
  const rate=startHour>=17?300000:250000,total=rate*duration;
- const submitButton=form.querySelector("button[type='submit']");
+ const submitButton=bookingSubmitButton;
  submitButton.disabled=true;submitButton.textContent="MENYIAPKAN PEMBAYARAN...";
  messageBox.textContent="Menyimpan data booking dan menahan jadwal sementara...";
  try{
@@ -201,4 +224,4 @@ document.getElementById("paymentProofForm").addEventListener("submit",async even
  finally{btn.disabled=false;btn.innerHTML='KIRIM BUKTI KE ADMIN <span>↗</span>';}
 });
 
-renderSlots();updateEstimate();loadBookedSlots();
+renderSlots();updateEstimate();loadBookedSlots({resetSelection:true});
