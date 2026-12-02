@@ -1,36 +1,38 @@
-# V35 ARENA — Database & Admin Setup
+# V35 ARENA — Supabase & Admin Setup
 
-Website V35 ARENA saat ini sudah memiliki halaman publik. Tahap ini menyiapkan database Supabase agar booking tersimpan online dan jadwal bentrok ditolak oleh database.
+Website: booking form tersambung ke Supabase. Tarif dihitung database:
+- Siang (07.00–16.59 WIB): Rp250.000/jam
+- Malam (17.00–22.59 WIB): Rp300.000/jam
 
-## 1. Buat project Supabase
-1. Buka https://supabase.com/ lalu buat akun / login.
-2. Buat project baru bernama `v35-arena`.
-3. Simpan password database dengan aman.
-4. Masuk ke **SQL Editor**.
+## Database
+Database project `dvlxseerluercqqqgqmb` sudah dipasang melalui migration. Tabel `public.bookings` memakai RLS; pengunjung hanya dapat membuat booking lewat RPC `create_booking`, bukan membaca tabel booking secara langsung.
 
-## 2. Pasang database
-1. Buka file `supabase/schema.sql` di repository ini.
-2. Salin seluruh isinya ke SQL Editor.
-3. Klik **Run**.
-4. Pastikan tabel `public.bookings` berhasil dibuat.
+## Admin dashboard
+Halaman admin ada di `/admin.html`.
 
-## 3. Informasi yang dibutuhkan untuk menghubungkan website
-Buka **Project Settings → API** dan siapkan:
-- Project URL
-- anon / publishable key
+1. Di Supabase Dashboard buka **Authentication → Users**.
+2. Tambahkan user admin menggunakan email dan password yang akan dipakai login.
+3. Buka **SQL Editor**. Ganti email contoh pada query berikut dengan email admin yang baru dibuat, lalu jalankan:
 
-Kirim kedua nilai tersebut di chat agar saya bisa menghubungkan form booking dan membuat halaman admin. Jangan pernah kirim **service_role key**, password database, atau secret key.
+```sql
+update auth.users
+set raw_app_meta_data =
+  coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role":"admin"}'::jsonb
+where email = 'admin@contoh.com';
+```
 
-## 4. Fitur yang disiapkan
-- Data booking online: nama, nomor WhatsApp, tanggal, jam, durasi, harga, status pembayaran.
-- Booking awal berstatus `pending` dan memiliki masa tahan 15 menit.
-- Database menolak jadwal yang bertabrakan, termasuk ketika dua orang mengirim booking pada waktu bersamaan.
-- Status booking: pending, confirmed, rejected, cancelled.
-- Status pembayaran: unpaid, dp_paid, paid, refunded.
-- Akses baca/ubah data booking dibatasi untuk akun admin.
+4. Logout lalu login kembali di halaman `/admin.html` agar JWT baru memuat role admin.
 
-## 5. Catatan penting
-- Form publik belum tersambung ke database sampai Project URL dan anon key dipasang pada website.
-- Pembayaran DP belum memproses uang secara otomatis. Admin perlu mengonfirmasi pembayaran.
-- Untuk mengizinkan akun admin, akun tersebut perlu diberi nilai `app_metadata.role = admin` melalui mekanisme aman Supabase Admin (bukan dari browser).
-- Tarif dan alamat di website masih contoh. Ganti sebelum website dipublikasikan.
+Jangan memberi role admin dari `user_metadata` atau dari kode browser. Role harus diatur dari dashboard/SQL Editor yang hanya dapat diakses pengelola project.
+
+## Keamanan
+- Frontend menggunakan Supabase publishable key. Key ini memang boleh ada di browser, karena RLS tetap membatasi akses.
+- Jangan pernah menaruh service_role / secret key atau database password di file website.
+- Fungsi publik `create_booking` adalah endpoint reservasi yang memang dapat dipanggil pengunjung. Fungsi memvalidasi nama, nomor telepon, tanggal, jam, durasi, menghitung tarif server-side, dan mengunci jadwal untuk mencegah double booking. Peringatan advisor tentang SECURITY DEFINER terkait endpoint publik yang disengaja; tetap pantau spam dan tambahkan CAPTCHA/rate limit sebelum traffic besar.
+- Booking pending menahan slot selama 15 menit; setelah kedaluwarsa, slot dapat dipesan kembali. Admin perlu mengonfirmasi booking secara manual.
+- Website belum terhubung ke payment gateway. Status pembayaran diubah admin secara manual.
+
+## Sebelum website dipublikasikan
+- Ganti alamat placeholder V35 ARENA dan Google Maps ke lokasi sebenarnya.
+- Konfigurasikan domain/hosting (GitHub Pages belum tentu aktif).
+- Uji booking siang, malam, bentrok, dan login admin.
