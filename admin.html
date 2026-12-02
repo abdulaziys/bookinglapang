@@ -74,7 +74,7 @@ const escapeHtml=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 function showNotice(text,isError=false){notice.textContent=text;notice.classList.remove("hidden");notice.style.background=isError?"#fce8e5":"#edf5e2";}
 async function showDashboard(user){
  if(user?.app_metadata?.role!=="admin"){await db.auth.signOut();loginNotice.textContent="Akun ini belum memiliki hak admin. Hubungi pengelola project.";return;}
- loginSection.classList.add("hidden");dashboard.classList.remove("hidden");await Promise.all([loadBookings(),loadBlocks()]);
+ loginSection.classList.add("hidden");dashboard.classList.remove("hidden");await Promise.all([loadBookings(),loadBlocks(),loadAdminCalendarBookings()]);
 }
 let adminBookings=[],adminBlocks=[],adminCalendarMonth=new Date(jakartaDate().getFullYear(),jakartaDate().getMonth(),1),adminSelectedDate=todayKey;
 const adminMaxDate=(()=>{const d=jakartaDate();d.setDate(d.getDate()+90);return dateKey(d);})();
@@ -115,6 +115,11 @@ function renderAdminCalendarDetail(){
 }
 document.getElementById("adminCalPrev").addEventListener("click",()=>{adminCalendarMonth=new Date(adminCalendarMonth.getFullYear(),adminCalendarMonth.getMonth()-1,1);renderAdminCalendar();});
 document.getElementById("adminCalNext").addEventListener("click",()=>{adminCalendarMonth=new Date(adminCalendarMonth.getFullYear(),adminCalendarMonth.getMonth()+1,1);renderAdminCalendar();});
+async function loadAdminCalendarBookings(){
+ const {data,error}=await db.from("bookings").select("id,booking_code,customer_name,customer_phone,booking_date,start_time,duration_hours,status,payment_status,total_price,expires_at").gte("booking_date",todayKey).lte("booking_date",adminMaxDate).order("booking_date").order("start_time").limit(1000);
+ if(error){showNotice("Kalender booking gagal dimuat: "+error.message,true);return;}
+ adminBookings=data||[];renderAdminCalendar();
+}
 async function loadBookings(){
  const tbody=document.getElementById("bookingRows");tbody.innerHTML='<tr><td colspan="10" class="empty">Memuat data...</td></tr>';
  const {data,error}=await db.from("bookings").select("*").order("booking_date",{ascending:true}).order("start_time",{ascending:true}).limit(100);
@@ -164,7 +169,7 @@ const todayKey=dateKey(jakartaDate());blockDate.min=todayKey;const maxD=jakartaD
 for(let h=7;h<=22;h++){const o=document.createElement("option");o.value=String(h).padStart(2,"0")+":00";o.textContent=o.value+" WIB";blockStart.appendChild(o);}
 async function loadBlocks(){
  blockList.innerHTML='<p class="muted">Memuat jadwal ditutup...</p>';
- const {data,error}=await db.from("booking_blocks").select("*").gte("booking_date",todayKey).order("booking_date").order("start_time").limit(100);
+ const {data,error}=await db.from("booking_blocks").select("*").gte("booking_date",todayKey).lte("booking_date",adminMaxDate).order("booking_date").order("start_time").limit(1000);
  if(error){blockList.innerHTML='<p class="muted">Gagal memuat jadwal ditutup: '+escapeHtml(error.message)+'</p>';return;}
  adminBlocks=data||[];renderAdminCalendar();
  if(!data?.length){blockList.innerHTML='<p class="muted">Belum ada jadwal yang ditutup.</p>';return;}
@@ -191,7 +196,7 @@ document.getElementById("loginForm").addEventListener("submit",async e=>{
  const {data,error}=await db.auth.signInWithPassword({email:document.getElementById("email").value,password:document.getElementById("password").value});
  if(error){loginNotice.textContent=error.message;return;}await showDashboard(data.user);
 });
-document.getElementById("refresh").addEventListener("click",()=>Promise.all([loadBookings(),loadBlocks()]));
+document.getElementById("refresh").addEventListener("click",()=>Promise.all([loadBookings(),loadBlocks(),loadAdminCalendarBookings()]));
 document.getElementById("logout").addEventListener("click",async()=>{await db.auth.signOut();dashboard.classList.add("hidden");loginSection.classList.remove("hidden");});
 db.auth.getSession().then(({data})=>{if(data.session)showDashboard(data.session.user);});
 db.auth.onAuthStateChange((_event,session)=>{if(session)showDashboard(session.user);});
