@@ -29,3 +29,15 @@ Pastikan Email provider aktif. Jika konfirmasi email aktif, member harus membuka
 2. Aturan pemberian poin hanya setelah pembayaran booking diverifikasi.
 3. Level Bronze/Silver/Gold/Platinum dan benefit yang ditetapkan admin.
 4. Pengujian penuh daftar → verifikasi email → login → booking member → riwayat.
+
+## Manajemen member oleh admin
+
+Di halaman `admin.html` tersedia panel Manajemen Member:
+- Daftar hingga 500 member, kode member, kontak, tanggal bergabung, jumlah booking, poin, dan level.
+- Pencarian nama, kode member, dan nomor WhatsApp.
+- Admin dapat menambah/mengurangi poin dengan alasan, atau mengubah level Bronze/Silver/Gold/Platinum.
+- Poin tidak dapat dibuat negatif dan perubahan maksimal 100.000 poin per transaksi.
+- Setiap perubahan poin tersimpan di `private.member_point_transactions` bersama admin, alasan, delta, dan saldo setelah perubahan.
+- Operasi administratif memakai RPC yang memeriksa `app_metadata.role = 'admin'`. Fungsi SECURITY DEFINER berada di schema `private`; wrapper publik berjalan sebagai SECURITY INVOKER. Role anon tidak diberi hak eksekusi.
+
+**Catatan:** poin belum diberikan otomatis setelah booking lunas. Admin saat ini mengelola poin secara manual sampai aturan loyalitas disepakati.
