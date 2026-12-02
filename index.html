@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=payment-flow-2">
 </head>
 <body>
   <div class="announcement"><span class="pulse"></span> OPEN BOOKING SETIAP HARI <span class="announce-divider">/</span> MAIN BARENG, MENANG BARENG</div>
@@ -58,7 +58,7 @@
         <div class="payment-step-head"><span class="section-kicker">STEP 02 / PEMBAYARAN DP</span><h3>SELESAIKAN <em>PEMBAYARAN.</em></h3><p>Bayar DP minimal 30% dari total sewa, lalu unggah bukti pembayaran untuk dikirim ke admin.</p></div>
         <div class="payment-summary"><div><small>KODE BOOKING</small><strong id="draftBookingCode">—</strong></div><button type="button" id="copyDraftCode" class="copy-code-btn">SALIN KODE</button></div>
         <div class="payment-amount"><small>DP MINIMUM (30%)</small><strong id="draftDpAmount">Rp0</strong><span id="draftTotalAmount">Total sewa: Rp0</span></div>
-        <div class="qris-placeholder"><strong>QRIS V35 ARENA</strong><p>QRIS pembayaran akan ditampilkan di area ini. Silakan unggah kembali gambar QRIS milik V35 ARENA agar bisa dipasang pada halaman ini.</p></div>
+        <div class="qris-payment"><strong>SCAN QRIS V35 ARENA</strong><img src="assets/qris-v35.png" alt="QRIS pembayaran V35 ARENA"><p>Scan QRIS menggunakan mobile banking atau e-wallet. Masukkan nominal DP yang tertera di atas sebelum membayar.</p></div>
         <form id="paymentProofForm" class="payment-proof-form"><label>UNGGAH BUKTI PEMBAYARAN (JPG / PNG / WEBP)<input id="paymentProofFile" type="file" accept="image/jpeg,image/png,image/webp" required></label><p class="form-note">Ukuran maksimal 5 MB. Pastikan nominal DP dan tujuan pembayaran terlihat jelas.</p><button class="btn btn-dark booking-submit" id="sendProofButton" type="submit">KIRIM BUKTI KE ADMIN <span>↗</span></button><p id="paymentProofMessage" class="form-note" aria-live="polite"></p></form>
       </section>
     </section>
