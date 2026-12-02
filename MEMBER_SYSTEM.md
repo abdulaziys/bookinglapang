@@ -59,3 +59,5 @@ Aturan yang aktif:
 - Booking yang sudah lunas sebelum fitur ini dipasang tidak mendapat poin secara retroaktif.
 
 Konfigurasi program tersimpan di `private.member_loyalty_settings` dan tidak dapat diakses langsung oleh browser. Untuk mengubah rate atau ambang level, ubah konfigurasi melalui migrasi SQL yang diaudit.
+
+\n## Riwayat poin member\n\n- Dashboard menampilkan hingga 100 transaksi poin terbaru, termasuk poin dari booking lunas dan penyesuaian admin.\n- RPC `get_my_member_point_history()` hanya mengambil transaksi dengan `member_id = auth.uid()`; member tidak dapat mengirim ID member lain.\n- Ledger tetap berada di schema private. Fungsi internal memeriksa sesi login; wrapper publik berjalan sebagai SECURITY INVOKER dan hanya dapat dieksekusi role authenticated. Role anon tidak diberi hak eksekusi.\n- Setiap baris menampilkan perubahan poin, alasan, waktu transaksi, dan saldo setelah transaksi.\n
