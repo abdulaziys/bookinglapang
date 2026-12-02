@@ -8,3 +8,25 @@
 .booking-submit:disabled{opacity:.65;cursor:wait;transform:none}
 .form-note.booking-success{color:#183a16;font-weight:800}
 @media(max-width:680px){.booking-estimate{grid-column:1/-1;font-size:10px}}
+
+
+/* MTix-style visual booking time slots */
+.slot-picker-wrap{grid-column:1/-1;min-width:0}
+.slot-picker-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.slot-picker-heading label{font-size:8px;font-weight:900;letter-spacing:1.2px;color:#304127}
+.slot-picker-heading span{font-size:9px;color:#526444;font-weight:700}
+.booking-slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.time-slot{min-height:54px;border:1px solid #789b43;background:#e8f8d1;color:#20331b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:800 13px "DM Sans";cursor:pointer;transition:transform .15s,border-color .15s,background .15s;padding:7px 3px}
+.time-slot small{font-size:7px;letter-spacing:.7px;font-weight:900}
+.time-slot.available:hover{background:#d0f49a;transform:translateY(-2px)}
+.time-slot.selected{background:#172117;color:#d1ff68;border:2px solid #172117;box-shadow:0 0 0 2px #b7f34a}
+.time-slot.booked{background:#f7d9d5;border-color:#d88e83;color:#8c3028;cursor:not-allowed;opacity:1}
+.time-slot.unavailable{background:#e0e3dc;border-color:#c7cdc1;color:#858d7e;cursor:not-allowed}
+.slot-legend{display:flex;flex-wrap:wrap;gap:15px;margin-top:12px;color:#405039;font-size:8px;font-weight:800}
+.slot-legend span{display:flex;align-items:center;gap:6px}
+.legend-dot{width:8px;height:8px;border-radius:2px;display:inline-block}
+.legend-dot.available{background:#a9e66b}.legend-dot.booked{background:#d88e83}.legend-dot.disabled{background:#b9c0b3}
+.slot-message{font-size:9px;color:#405039;margin:10px 0 0;line-height:1.5}
+.visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+@media(max-width:680px){.booking-slots{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.time-slot{min-height:50px;font-size:12px}.slot-picker-heading{align-items:flex-start;flex-direction:column;gap:5px}.slot-legend{gap:10px;font-size:7px}}
+@media(max-width:390px){.booking-slots{grid-template-columns:repeat(3,minmax(0,1fr))}}
