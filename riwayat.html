@@ -27,7 +27,7 @@
 </form>
 <p id="receiptAlert" class="receipt-alert" aria-live="polite"></p>
 <section id="receiptResult" class="receipt-result" aria-live="polite">
-<div class="receipt-topline"><div><span class="section-kicker">OFFICIAL BOOKING RECEIPT</span><div id="outCode" class="receipt-code"></div></div><span id="outStatus" class="receipt-status"></span></div>
+<div class="receipt-topline"><div><span class="section-kicker">OFFICIAL BOOKING RECEIPT</span><div class="receipt-code-row"><div id="outCode" class="receipt-code"></div><button type="button" id="copyReceiptCode" class="copy-code-btn">SALIN KODE</button></div></div><span id="outStatus" class="receipt-status"></span></div>
 <h2 style="font-size:27px;margin:18px 0 5px;color:#1b2a18">STRUK PEMESANAN</h2>
 <p class="receipt-muted">Simpan struk ini sebagai bukti detail pemesanan lapangan V35 ARENA.</p>
 <div class="receipt-grid">
@@ -82,7 +82,7 @@ form.addEventListener("submit",async e=>{
   const bookingLabels={pending:"MENUNGGU KONFIRMASI",confirmed:"TERKONFIRMASI",rejected:"DITOLAK",cancelled:"DIBATALKAN"};
   const paymentLabels={unpaid:"BELUM BAYAR",pending_verification:"MENUNGGU VERIFIKASI DP",dp_paid:"DP SUDAH DIVERIFIKASI",paid:"LUNAS",refunded:"DIKEMBALIKAN"};
   const status=bookingLabels[b.booking_status]||b.booking_status;
-  setText("outCode",b.booking_code);setText("outStatus",status);
+  setText("outCode",b.booking_code);setText("outStatus",status);document.getElementById("copyReceiptCode").onclick=async()=>{try{await navigator.clipboard.writeText(b.booking_code);document.getElementById("copyReceiptCode").textContent="TERSALIN ✓";}catch{document.getElementById("copyReceiptCode").textContent=b.booking_code;}};
   setText("outName",b.customer_name);setText("outDate",dateFmt(b.booking_date));
   setText("outTime",start+" WIB");setText("outDuration",b.duration_hours+" jam");
   setText("outEnd",end+" WIB");setText("outCreated",new Date(b.created_at).toLocaleString("id-ID"));
