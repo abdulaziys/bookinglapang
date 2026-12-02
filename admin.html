@@ -176,8 +176,14 @@ async function loadBookings(){
    :{status:"rejected",payment_status:"unpaid",payment_rejection_note:"Bukti pembayaran ditolak oleh admin. Silakan hubungi admin untuk informasi lebih lanjut."};
   if(!approve&&!confirm("Tolak bukti pembayaran ini? Booking akan dibatalkan dan slot dilepas."))return;
   button.disabled=true;
-  const {error}=await db.from("bookings").update(patch).eq("id",id);
+  const {data:updated,error}=await db.from("bookings").update(patch)
+   .eq("id",id).eq("status","pending").eq("payment_status","pending_verification")
+   .select("id").maybeSingle();
   if(error){showNotice("Gagal memperbarui verifikasi: "+error.message,true);await loadBookings();return;}
+  if(!updated){
+   showNotice("Status booking sudah berubah. Muat ulang daftar untuk melihat status terbaru.",true);
+   await loadBookings();return;
+  }
   showNotice(approve?"DP berhasil diverifikasi. Booking dikonfirmasi.":"Bukti ditolak dan booking dibatalkan.");
   await loadBookings();
  }));
