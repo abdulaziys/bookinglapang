@@ -1,0 +1,52 @@
+# V35 ARENA — Booking Development Roadmap
+
+Fokus pengembangan: meningkatkan keandalan proses booking secara bertahap tanpa merusak alur pembayaran DP, admin, dan riwayat booking yang sudah berjalan.
+
+## Tahap 1 — Stabilitas pemilihan jadwal (mulai dikerjakan)
+
+- [x] Tambahkan tombol untuk memuat ulang ketersediaan slot.
+- [x] Abaikan respons permintaan jadwal yang sudah kedaluwarsa ketika pelanggan mengganti tanggal dengan cepat.
+- [x] Nonaktifkan tombol booking saat ketersediaan sedang dimuat.
+- [x] Cegah pengiriman form ketika data jadwal belum berhasil dimuat.
+- [x] Pertahankan pilihan jam ketika jadwal diperbarui, selama slot masih tersedia.
+- [x] Tampilkan ringkasan jam, durasi, tarif, dan total pada estimasi.
+- [ ] Uji langsung di perangkat mobile dan dua sesi pelanggan bersamaan.
+
+Catatan: database tidak diubah pada tahap ini. Pemeriksaan bentrok di server melalui RPC `create_booking` tetap menjadi pemeriksaan final.
+
+## Tahap 2 — Kalender ketersediaan
+
+- Kalender tanggal yang mudah dipakai di mobile.
+- Indikator tanggal yang memiliki slot tersedia atau penuh.
+- Tetap gunakan RPC publik yang hanya mengembalikan rentang slot terisi, tanpa data pribadi pelanggan.
+
+## Tahap 3 — Pengelolaan blokir jadwal oleh admin
+
+- Admin dapat menutup slot untuk perawatan, acara, atau kebutuhan operasional.
+- Slot blokir tidak dapat dipesan pelanggan.
+- Catat alasan dan siapa yang membuat blokir.
+- Rancang tabel dan kebijakan RLS sebelum implementasi database.
+
+## Tahap 4 — Pemulihan proses booking pelanggan
+
+- Simpan referensi draft booking secara aman agar pelanggan dapat melanjutkan proses setelah halaman tertutup.
+- Sediakan pemeriksaan status booking berdasarkan kode dan nomor WhatsApp.
+- Jangan menyimpan bukti pembayaran atau data sensitif di penyimpanan browser yang tidak diperlukan.
+
+## Tahap 5 — Pengujian sebelum peluncuran
+
+- Booking siang dan malam, durasi 1–3 jam.
+- Batas jam operasional 07.00–23.00 WIB.
+- Dua pelanggan memilih slot yang sama.
+- Booking pending kedaluwarsa dan slot tersedia kembali.
+- Koneksi terputus ketika jadwal sedang dimuat.
+- Tampilan Android/mobile dan desktop.
+- Pembayaran DP, unggah bukti, persetujuan admin, serta halaman riwayat.
+
+## Prinsip keamanan
+
+- Jangan memberikan akses SELECT publik ke tabel `bookings`.
+- Jangan membuka bucket bukti pembayaran ke publik.
+- Jangan menaruh service-role/secret key di frontend.
+- Validasi slot dan harga tetap dilakukan di database, bukan hanya JavaScript.
+- Setiap perubahan skema harus disertai RLS/policy dan pengujian.
