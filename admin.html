@@ -60,14 +60,14 @@ async function showDashboard(user){
  loginSection.classList.add("hidden");dashboard.classList.remove("hidden");await loadBookings();
 }
 async function loadBookings(){
- const tbody=document.getElementById("bookingRows");tbody.innerHTML='<tr><td colspan="7" class="empty">Memuat data...</td></tr>';
+ const tbody=document.getElementById("bookingRows");tbody.innerHTML='<tr><td colspan="9" class="empty">Memuat data...</td></tr>';
  const {data,error}=await db.from("bookings").select("*").order("booking_date",{ascending:true}).order("start_time",{ascending:true}).limit(100);
- if(error){tbody.innerHTML='<tr><td colspan="7" class="empty">Gagal memuat data. Periksa hak akses admin.</td></tr>';showNotice(error.message,true);return;}
+ if(error){tbody.innerHTML='<tr><td colspan="9" class="empty">Gagal memuat data. Periksa hak akses admin.</td></tr>';showNotice(error.message,true);return;}
  const rows=data||[];
  document.getElementById("pendingCount").textContent=rows.filter(x=>x.status==="pending").length;
  document.getElementById("confirmedCount").textContent=rows.filter(x=>x.status==="confirmed").length;
  document.getElementById("revenue").textContent=money(rows.filter(x=>x.status==="confirmed").reduce((s,x)=>s+Number(x.total_price),0));
- if(!rows.length){tbody.innerHTML='<tr><td colspan="7" class="empty">Belum ada booking.</td></tr>';return;}
+ if(!rows.length){tbody.innerHTML='<tr><td colspan="9" class="empty">Belum ada booking.</td></tr>';return;}
  const statuses=["pending","confirmed","rejected","cancelled"],payments=["unpaid","pending_verification","dp_paid","paid","refunded"];
  const proofUrls={};
  await Promise.all(rows.filter(x=>x.payment_proof_path).map(async row=>{
