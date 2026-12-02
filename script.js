@@ -152,9 +152,10 @@ form.addEventListener("submit",async event=>{
    if(error)throw error;
    const booking=Array.isArray(data)?data[0]:data;
    const bookingId=booking?.booking_id;
+   const bookingCode=booking?.booking_code || bookingId;
    const savedTotal=Number(booking?.total_price??total);
    const dateLabel=new Date(date+"T00:00:00").toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
-   messageBox.textContent=`Booking berhasil disimpan! Kode: ${bookingId}. ${dateLabel}, pukul ${time}, ${duration} jam. Total ${rupiah(savedTotal)}. Status: MENUNGGU KONFIRMASI. Slot ditahan 15 menit.`;
+   messageBox.innerHTML=`Booking berhasil disimpan!<br>Kode booking: <strong>${bookingCode}</strong><br>${dateLabel}, pukul ${time}, ${duration} jam. Total ${rupiah(savedTotal)}. Status: MENUNGGU KONFIRMASI.<br><a href="riwayat.html?kode=${encodeURIComponent(bookingCode)}">BUKA STRUK BOOKING ↗</a>`;
    messageBox.classList.add("booking-success");
    form.reset();dateInput.value=localToday;durationInput.value="1";timeInput.value="";selectedTime="";
    await loadBookedSlots();updateEstimate();
