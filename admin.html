@@ -166,7 +166,8 @@ async function loadBlocks(){
  blockList.innerHTML='<p class="muted">Memuat jadwal ditutup...</p>';
  const {data,error}=await db.from("booking_blocks").select("*").gte("booking_date",todayKey).order("booking_date").order("start_time").limit(100);
  if(error){blockList.innerHTML='<p class="muted">Gagal memuat jadwal ditutup: '+escapeHtml(error.message)+'</p>';return;}
- adminBlocks=data||[];renderAdminCalendar();\n if(!data?.length){blockList.innerHTML='<p class="muted">Belum ada jadwal yang ditutup.</p>';return;}
+ adminBlocks=data||[];renderAdminCalendar();
+ if(!data?.length){blockList.innerHTML='<p class="muted">Belum ada jadwal yang ditutup.</p>';return;}
  blockList.innerHTML=data.map(x=>'<div class="block-row"><div><b>'+escapeHtml(new Date(x.booking_date+"T00:00:00").toLocaleDateString("id-ID",{weekday:"long",day:"2-digit",month:"long",year:"numeric"}))+' · '+String(x.start_time).slice(0,5)+' WIB · '+x.duration_hours+' jam</b><small>'+escapeHtml(x.reason)+'</small></div><button class="danger" data-unblock="'+x.id+'">BUKA KEMBALI</button></div>').join("");
  blockList.querySelectorAll("[data-unblock]").forEach(btn=>btn.addEventListener("click",async()=>{
   if(!confirm("Buka kembali jadwal ini agar bisa dipesan pelanggan?"))return;
