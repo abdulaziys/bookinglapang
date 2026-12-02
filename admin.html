@@ -23,6 +23,7 @@ button{border:0;border-radius:6px;padding:12px 17px;background:var(--lime);font-
 .table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:850px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #e5e9e0;font-size:12px;vertical-align:middle}th{font-size:10px;letter-spacing:1px;color:#65705f}
 td select{max-width:140px;padding:8px;border:1px solid #ccd4c4;border-radius:5px;background:#fff;font-size:11px}
 .proof-link{display:inline-flex;flex-direction:column;align-items:flex-start;gap:6px;padding:8px 10px;background:#eaf3df;color:#29451f;border-radius:5px;font-weight:900;text-decoration:none;font-size:10px}.proof-thumb{display:block;width:92px;height:72px;object-fit:cover;border:1px solid #dce3d5;border-radius:4px}.verify-actions{min-width:150px}.verify-btn,.reject-btn{display:block;width:100%;margin:3px 0;padding:8px 9px;font-size:10px}.reject-btn{background:#fce8e5;color:#8a2820}.empty{text-align:center;padding:30px;color:#7b8575}
+.block-form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end}.block-form label{font-size:11px;font-weight:800;color:#56634e}.block-form input,.block-form select{display:block;width:100%;padding:11px;border:1px solid #cbd3c3;border-radius:6px;margin:7px 0 0}.block-form button{grid-column:1/-1}.block-list{display:grid;gap:8px;margin-top:14px}.block-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;background:#f5f7f1;border:1px solid #e0e5d9;border-radius:6px;font-size:12px}.block-row small{display:block;color:#758071;margin-top:4px}@media(max-width:700px){.block-form{grid-template-columns:1fr 1fr}.block-row{align-items:flex-start;flex-direction:column}}
 @media(max-width:600px){header{padding:16px}.brand{font-size:18px}main{margin:22px auto}.panel{padding:17px}.stats{grid-template-columns:1fr}.toolbar h2{font-size:19px}}
 </style>
 </head>
@@ -42,6 +43,14 @@ td select{max-width:140px;padding:8px;border:1px solid #ccd4c4;border-radius:5px
 <div class="stat"><small>BOOKING DIKONFIRMASI</small><strong id="confirmedCount">0</strong></div>
 <div class="stat"><small>NILAI BOOKING DIKONFIRMASI</small><strong id="revenue">Rp0</strong></div>
 </div>
+<div class="panel"><div class="toolbar"><h2>Blokir Jadwal Lapangan</h2><span class="muted">Jadwal ditutup tidak dapat dipilih pelanggan</span></div>
+<form id="blockForm" class="block-form">
+<label>Tanggal<input id="blockDate" type="date" required></label>
+<label>Jam mulai<select id="blockStart" required></select></label>
+<label>Durasi<select id="blockDuration"><option value="1">1 jam</option><option value="2">2 jam</option><option value="3">3 jam</option><option value="4">4 jam</option><option value="5">5 jam</option><option value="6">6 jam</option><option value="8">8 jam</option><option value="12">12 jam</option><option value="16">16 jam</option></select></label>
+<label>Alasan<input id="blockReason" maxlength="160" placeholder="Contoh: perawatan rumput" required></label>
+<button type="submit" id="blockSubmit">TUTUP JADWAL</button>
+</form><div id="blockList" class="block-list"><p class="muted">Memuat jadwal yang ditutup...</p></div></div>
 <div class="panel"><div class="toolbar"><h2>Daftar Reservasi</h2><span class="muted">Maksimal 100 data terbaru/terdekat</span></div><div class="table-wrap"><table><thead><tr><th>KODE BOOKING</th><th>TANGGAL & JAM</th><th>PEMESAN</th><th>KONTAK</th><th>DURASI</th><th>TOTAL</th><th>STATUS BOOKING</th><th>PEMBAYARAN</th><th>BUKTI DP</th><th>VERIFIKASI</th></tr></thead><tbody id="bookingRows"><tr><td colspan="10" class="empty">Memuat data...</td></tr></tbody></table></div></div>
 </section>
 </main>
@@ -57,7 +66,7 @@ const escapeHtml=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 function showNotice(text,isError=false){notice.textContent=text;notice.classList.remove("hidden");notice.style.background=isError?"#fce8e5":"#edf5e2";}
 async function showDashboard(user){
  if(user?.app_metadata?.role!=="admin"){await db.auth.signOut();loginNotice.textContent="Akun ini belum memiliki hak admin. Hubungi pengelola project.";return;}
- loginSection.classList.add("hidden");dashboard.classList.remove("hidden");await loadBookings();
+ loginSection.classList.add("hidden");dashboard.classList.remove("hidden");await Promise.all([loadBookings(),loadBlocks()]);
 }
 async function loadBookings(){
  const tbody=document.getElementById("bookingRows");tbody.innerHTML='<tr><td colspan="10" class="empty">Memuat data...</td></tr>';
@@ -100,12 +109,41 @@ async function loadBookings(){
  }));
 
 }
+
+const blockDate=document.getElementById("blockDate"),blockStart=document.getElementById("blockStart"),blockDuration=document.getElementById("blockDuration"),blockForm=document.getElementById("blockForm"),blockList=document.getElementById("blockList");
+const jakartaDate=()=>new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Jakarta"}));
+const dateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
+const todayKey=dateKey(jakartaDate());blockDate.min=todayKey;const maxD=jakartaDate();maxD.setDate(maxD.getDate()+90);blockDate.max=dateKey(maxD);blockDate.value=todayKey;
+for(let h=7;h<=22;h++){const o=document.createElement("option");o.value=String(h).padStart(2,"0")+":00";o.textContent=o.value+" WIB";blockStart.appendChild(o);}
+async function loadBlocks(){
+ blockList.innerHTML='<p class="muted">Memuat jadwal ditutup...</p>';
+ const {data,error}=await db.from("booking_blocks").select("*").gte("booking_date",todayKey).order("booking_date").order("start_time").limit(100);
+ if(error){blockList.innerHTML='<p class="muted">Gagal memuat jadwal ditutup: '+escapeHtml(error.message)+'</p>';return;}
+ if(!data?.length){blockList.innerHTML='<p class="muted">Belum ada jadwal yang ditutup.</p>';return;}
+ blockList.innerHTML=data.map(x=>'<div class="block-row"><div><b>'+escapeHtml(new Date(x.booking_date+"T00:00:00").toLocaleDateString("id-ID",{weekday:"long",day:"2-digit",month:"long",year:"numeric"}))+' · '+String(x.start_time).slice(0,5)+' WIB · '+x.duration_hours+' jam</b><small>'+escapeHtml(x.reason)+'</small></div><button class="danger" data-unblock="'+x.id+'">BUKA KEMBALI</button></div>').join("");
+ blockList.querySelectorAll("[data-unblock]").forEach(btn=>btn.addEventListener("click",async()=>{
+  if(!confirm("Buka kembali jadwal ini agar bisa dipesan pelanggan?"))return;
+  btn.disabled=true;const {error}=await db.from("booking_blocks").delete().eq("id",btn.dataset.unblock);
+  if(error){showNotice("Gagal membuka jadwal: "+error.message,true);btn.disabled=false;return;}
+  showNotice("Jadwal berhasil dibuka kembali.");await Promise.all([loadBlocks(),loadBookings()]);
+ }));
+}
+blockForm.addEventListener("submit",async e=>{
+ e.preventDefault();const date=blockDate.value,start=blockStart.value,duration=Number(blockDuration.value),reason=document.getElementById("blockReason").value.trim();
+ if(!date||!reason){showNotice("Lengkapi tanggal dan alasan penutupan.",true);return;}
+ const end=Number(start.slice(0,2))+duration;if(end>23){showNotice("Jadwal tutup maksimal pukul 23:00.",true);return;}
+ const btn=document.getElementById("blockSubmit");btn.disabled=true;btn.textContent="MENYIMPAN...";
+ const {error}=await db.from("booking_blocks").insert({booking_date:date,start_time:start,duration_hours:duration,reason,created_by:(await db.auth.getUser()).data.user?.id});
+ btn.disabled=false;btn.textContent="TUTUP JADWAL";
+ if(error){showNotice(error.message.includes("sudah ada booking")?"Tidak bisa menutup jadwal karena sudah ada booking aktif.": "Gagal menutup jadwal: "+error.message,true);return;}
+ document.getElementById("blockReason").value="";showNotice("Jadwal berhasil ditutup. Pelanggan tidak dapat memilih rentang tersebut.");await Promise.all([loadBlocks(),loadBookings()]);
+});
 document.getElementById("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();loginNotice.textContent="Memeriksa akun...";
  const {data,error}=await db.auth.signInWithPassword({email:document.getElementById("email").value,password:document.getElementById("password").value});
  if(error){loginNotice.textContent=error.message;return;}await showDashboard(data.user);
 });
-document.getElementById("refresh").addEventListener("click",loadBookings);
+document.getElementById("refresh").addEventListener("click",()=>Promise.all([loadBookings(),loadBlocks()]));
 document.getElementById("logout").addEventListener("click",async()=>{await db.auth.signOut();dashboard.classList.add("hidden");loginSection.classList.remove("hidden");});
 db.auth.getSession().then(({data})=>{if(data.session)showDashboard(data.session.user);});
 db.auth.onAuthStateChange((_event,session)=>{if(session)showDashboard(session.user);});
