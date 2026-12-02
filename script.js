@@ -12,6 +12,8 @@ const messageBox = document.getElementById("bookingMessage");
 const slotsContainer = document.getElementById("bookingSlots");
 const slotMessage = document.getElementById("slotMessage");
 const slotDateLabel = document.getElementById("slotDateLabel");
+const paymentStep=document.getElementById("paymentStep");
+let activeDraft=null;
 
 const jakartaNow = () => new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Jakarta" }));
 const dateString = d => [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
@@ -142,8 +144,8 @@ form.addEventListener("submit",async event=>{
  if(startHour+duration>23||slotIsBooked(startHour,duration)){messageBox.textContent="Jadwal tersebut sudah tidak tersedia. Silakan pilih jam lain.";await loadBookedSlots();return;}
  const rate=startHour>=17?300000:250000,total=rate*duration;
  const submitButton=form.querySelector("button[type='submit']");
- submitButton.disabled=true;submitButton.textContent="MENYIMPAN...";
- messageBox.textContent="Sedang menyimpan booking ke database V35 ARENA...";
+ submitButton.disabled=true;submitButton.textContent="MENYIAPKAN PEMBAYARAN...";
+ messageBox.textContent="Menyimpan data booking dan menahan jadwal sementara...";
  try{
    const {data,error}=await supabaseClient.rpc("create_booking",{
      p_customer_name:name,p_customer_phone:digits,p_booking_date:date,
@@ -151,14 +153,17 @@ form.addEventListener("submit",async event=>{
    });
    if(error)throw error;
    const booking=Array.isArray(data)?data[0]:data;
-   const bookingId=booking?.booking_id;
-   const bookingCode=booking?.booking_code || bookingId;
-   const savedTotal=Number(booking?.total_price??total);
-   const dateLabel=new Date(date+"T00:00:00").toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
-   messageBox.innerHTML=`Booking berhasil disimpan!<br>Kode booking: <strong>${bookingCode}</strong><br>${dateLabel}, pukul ${time}, ${duration} jam. Total ${rupiah(savedTotal)}. Status: MENUNGGU KONFIRMASI.<br><a href="riwayat.html?kode=${encodeURIComponent(bookingCode)}">BUKA STRUK BOOKING ↗</a>`;
-   messageBox.classList.add("booking-success");
-   form.reset();dateInput.value=localToday;durationInput.value="1";timeInput.value="";selectedTime="";
-   await loadBookedSlots();updateEstimate();
+   if(!booking?.booking_id)throw new Error("Kode booking tidak diterima dari server.");
+   const bookingCode=booking.booking_code||booking.booking_id;
+   const savedTotal=Number(booking.total_price??total);
+   const dp=Math.ceil(savedTotal*0.30);
+   activeDraft={bookingId:booking.booking_id,bookingCode,phone:digits,dp,total:savedTotal};
+   document.getElementById("draftBookingCode").textContent=bookingCode;
+   document.getElementById("draftDpAmount").textContent=rupiah(dp);
+   document.getElementById("draftTotalAmount").textContent="Total sewa: "+rupiah(savedTotal);
+   paymentStep.hidden=false;form.hidden=true;messageBox.classList.remove("booking-success");
+   paymentStep.scrollIntoView({behavior:"smooth",block:"start"});
+   await loadBookedSlots();
  }catch(error){
    console.error("V35 booking error:",error);
    const raw=error?.message||"Terjadi kesalahan saat menyimpan booking.";
@@ -166,8 +171,34 @@ form.addEventListener("submit",async event=>{
    messageBox.classList.remove("booking-success");
    await loadBookedSlots();
  }finally{
-   submitButton.disabled=false;submitButton.innerHTML='SIMPAN BOOKING <span>↗</span>';
+   submitButton.disabled=false;submitButton.innerHTML='LANJUT KE PEMBAYARAN DP <span>↗</span>';
  }
+});
+
+document.getElementById("copyDraftCode").addEventListener("click",async()=>{
+ if(!activeDraft)return;
+ try{await navigator.clipboard.writeText(activeDraft.bookingCode);document.getElementById("copyDraftCode").textContent="TERSALIN ✓";}
+ catch{const t=document.createElement("textarea");t.value=activeDraft.bookingCode;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();document.getElementById("copyDraftCode").textContent="TERSALIN ✓";}
+});
+
+document.getElementById("paymentProofForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+ const msg=document.getElementById("paymentProofMessage"),file=document.getElementById("paymentProofFile").files[0],btn=document.getElementById("sendProofButton");
+ if(!activeDraft){msg.textContent="Sesi booking tidak ditemukan. Silakan buat booking kembali.";return;}
+ if(!file){msg.textContent="Pilih foto bukti pembayaran terlebih dahulu.";return;}
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){msg.textContent="File harus JPG, PNG, atau WEBP maksimal 5 MB.";return;}
+ const data=new FormData();data.append("booking_id",activeDraft.bookingId);data.append("phone",activeDraft.phone);data.append("proof",file);
+ btn.disabled=true;btn.textContent="MENGIRIM BUKTI...";msg.textContent="Mengunggah bukti pembayaran ke sistem...";
+ try{
+   const response=await fetch(SUPABASE_URL+"/functions/v1/submit-payment-proof",{method:"POST",headers:{apikey:SUPABASE_PUBLISHABLE_KEY},body:data});
+   const result=await response.json();
+   if(!response.ok)throw new Error(result.error||"Bukti pembayaran gagal dikirim.");
+   const code=activeDraft.bookingCode;
+   paymentStep.innerHTML='<div class="payment-complete"><span class="section-kicker">STEP 03 / SELESAI DIKIRIM</span><h3>BUKTI <em>TERKIRIM.</em></h3><p>'+result.message+'</p><div class="payment-summary"><div><small>KODE BOOKING</small><strong id="sentBookingCode"></strong></div><button type="button" id="copySentCode" class="copy-code-btn">SALIN KODE</button></div><a class="btn btn-dark" href="riwayat.html?kode='+encodeURIComponent(code)+'">LIHAT STRUK BOOKING ↗</a><p class="form-note">Admin akan memeriksa bukti pembayaran. Status booking berubah menjadi terkonfirmasi setelah DP disetujui.</p></div>';
+   document.getElementById("sentBookingCode").textContent=code;
+   document.getElementById("copySentCode").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(code);document.getElementById("copySentCode").textContent="TERSALIN ✓";}catch{document.getElementById("copySentCode").textContent=code;}});
+ }catch(error){console.error("V35 payment proof error:",error);msg.textContent=error.message||"Bukti pembayaran gagal dikirim.";}
+ finally{btn.disabled=false;btn.innerHTML='KIRIM BUKTI KE ADMIN <span>↗</span>';}
 });
 
 renderSlots();updateEstimate();loadBookedSlots();
