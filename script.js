@@ -217,7 +217,7 @@ form.addEventListener("submit",async event=>{
    document.getElementById("draftBookingCode").textContent=bookingCode;
    document.getElementById("draftDpAmount").textContent=rupiah(dp);
    document.getElementById("draftTotalAmount").textContent="Total sewa: "+rupiah(savedTotal);
-   paymentStep.hidden=false;form.hidden=true;messageBox.classList.remove("booking-success");
+   paymentStep.hidden=false;form.hidden=true;document.getElementById("resumeBookingPanel").hidden=true;messageBox.classList.remove("booking-success");
    paymentStep.scrollIntoView({behavior:"smooth",block:"start"});
    await loadBookedSlots();
  }catch(error){
@@ -237,6 +237,51 @@ document.getElementById("copyDraftCode").addEventListener("click",async()=>{
  catch{const t=document.createElement("textarea");t.value=activeDraft.bookingCode;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();document.getElementById("copyDraftCode").textContent="TERSALIN ✓";}
 });
 
+const resumeForm=document.getElementById("resumeBookingForm");
+const resumeMessage=document.getElementById("resumeBookingMessage");
+resumeForm.addEventListener("submit",async event=>{
+ event.preventDefault();
+ const code=document.getElementById("resumeBookingCode").value.trim().toUpperCase();
+ const phone=document.getElementById("resumeBookingPhone").value.replace(/[^0-9]/g,"");
+ const btn=document.getElementById("resumeBookingButton");
+ resumeMessage.textContent="";
+ if(phone.length<9||phone.length>15){resumeMessage.textContent="Periksa nomor WhatsApp (9–15 digit).";return;}
+ btn.disabled=true;btn.textContent="MEMERIKSA BOOKING...";
+ try{
+  const {data,error}=await supabaseClient.rpc("get_customer_booking",{p_booking_code:code,p_customer_phone:phone});
+  if(error)throw error;
+  const b=Array.isArray(data)?data[0]:null;
+  if(!b){resumeMessage.textContent="Booking tidak ditemukan. Periksa kembali kode dan nomor WhatsApp.";return;}
+  if(b.booking_status==="pending"&&b.payment_status==="pending_verification"){
+   resumeMessage.textContent="Bukti DP sudah dikirim dan sedang menunggu pemeriksaan admin.";
+   const link=document.createElement("a");link.href="riwayat.html?kode="+encodeURIComponent(b.booking_code);link.textContent=" Lihat status booking.";link.className="booking-history-link";resumeMessage.appendChild(link);return;
+  }
+  if(b.booking_status==="confirmed"||b.payment_status==="dp_paid"||b.payment_status==="paid"){
+   resumeMessage.textContent="Booking sudah dikonfirmasi atau pembayaran sudah tercatat.";
+   const link=document.createElement("a");link.href="riwayat.html?kode="+encodeURIComponent(b.booking_code);link.textContent=" Lihat struk booking.";link.className="booking-history-link";resumeMessage.appendChild(link);return;
+  }
+  if(b.booking_status!=="pending"||b.payment_status!=="unpaid"){
+   resumeMessage.textContent="Booking ini tidak dapat dilanjutkan ke pembayaran. Periksa status melalui halaman riwayat booking.";return;
+  }
+  if(!b.expires_at||new Date(b.expires_at).getTime()<=Date.now()){
+   resumeMessage.textContent="Waktu penahanan booking sudah berakhir. Silakan pilih jadwal yang masih tersedia dan buat booking baru.";return;
+  }
+  activeDraft={bookingId:b.booking_id,bookingCode:b.booking_code,phone,dp:Number(b.dp_required),total:Number(b.total_price)};
+  document.getElementById("draftBookingCode").textContent=b.booking_code;
+  document.getElementById("draftDpAmount").textContent=rupiah(activeDraft.dp);
+  document.getElementById("draftTotalAmount").textContent="Total sewa: "+rupiah(activeDraft.total);
+  document.getElementById("paymentProofFile").value="";
+  document.getElementById("paymentProofMessage").textContent="";
+  document.getElementById("resumeBookingPanel").hidden=true;
+  paymentStep.hidden=false;form.hidden=true;
+  paymentStep.scrollIntoView({behavior:"smooth",block:"start"});
+ }catch(error){
+  console.error("V35 booking recovery error:",error);
+  resumeMessage.textContent="Gagal memeriksa booking. Coba lagi beberapa saat.";
+ }finally{
+  btn.disabled=false;btn.textContent="CARI & LANJUTKAN ↗";
+ }
+});
 document.getElementById("paymentProofForm").addEventListener("submit",async event=>{
  event.preventDefault();
  const msg=document.getElementById("paymentProofMessage"),file=document.getElementById("paymentProofFile").files[0],btn=document.getElementById("sendProofButton");
