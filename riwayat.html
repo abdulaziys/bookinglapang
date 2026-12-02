@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101710">
+<title>Riwayat & Struk Booking — V35 ARENA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="receipt-page">
+<div class="receipt-shell">
+<a class="receipt-brand" href="index.html"><span class="brand-mark">V<span>35</span></span><span class="brand-name">ARENA<small>MINI SOCCER CLUB</small></span></a>
+<section class="receipt-panel">
+<div class="receipt-intro">
+<span class="section-kicker">CUSTOMER CENTER / V35 ARENA</span>
+<h1>RIWAYAT<br><em>BOOKING.</em></h1>
+<p class="receipt-muted">Masukkan kode booking dan nomor WhatsApp yang digunakan saat memesan untuk melihat struk. Data booking hanya dapat dibuka dengan pasangan kode dan nomor yang sesuai.</p>
+</div>
+<form id="receiptLookup" class="receipt-search">
+<label>KODE BOOKING<input id="receiptCode" type="text" placeholder="Contoh: V35-AB12CD34EF56" autocomplete="off" required></label>
+<label>NO. WHATSAPP<input id="receiptPhone" type="tel" inputmode="tel" placeholder="Nomor saat booking" required></label>
+<button type="submit" id="lookupButton">CARI BOOKING ↗</button>
+</form>
+<p id="receiptAlert" class="receipt-alert" aria-live="polite"></p>
+<section id="receiptResult" class="receipt-result" aria-live="polite">
+<div class="receipt-topline"><div><span class="section-kicker">OFFICIAL BOOKING RECEIPT</span><div id="outCode" class="receipt-code"></div></div><span id="outStatus" class="receipt-status"></span></div>
+<h2 style="font-size:27px;margin:18px 0 5px;color:#1b2a18">STRUK PEMESANAN</h2>
+<p class="receipt-muted">Simpan struk ini sebagai bukti detail pemesanan lapangan V35 ARENA.</p>
+<div class="receipt-grid">
+<div class="receipt-item"><span>NAMA PEMESAN</span><strong id="outName"></strong></div>
+<div class="receipt-item"><span>TANGGAL BOOKING</span><strong id="outDate"></strong></div>
+<div class="receipt-item"><span>JAM BERMAIN</span><strong id="outTime"></strong></div>
+<div class="receipt-item"><span>DURASI</span><strong id="outDuration"></strong></div>
+<div class="receipt-item"><span>JAM SELESAI</span><strong id="outEnd"></strong></div>
+<div class="receipt-item"><span>WAKTU PEMESANAN</span><strong id="outCreated"></strong></div>
+<div class="receipt-item"><span>STATUS BOOKING</span><strong id="outBookingStatus"></strong></div>
+<div class="receipt-item"><span>STATUS PEMBAYARAN</span><strong id="outPaymentStatus"></strong></div>
+</div>
+<div class="receipt-total">
+<div class="receipt-total-row"><span>Tarif per jam</span><strong id="outRate"></strong></div>
+<div class="receipt-total-row"><span>Total sewa lapangan</span><strong id="outTotal"></strong></div>
+<div class="receipt-total-row"><span>DP minimum (30%)</span><strong id="outDp"></strong></div>
+<div class="receipt-total-row final"><span>Sisa setelah DP</span><strong id="outBalance"></strong></div>
+</div>
+<div class="receipt-actions"><button type="button" id="printReceipt">CETAK / SIMPAN PDF</button><a href="index.html#booking">BOOKING LAGI ↗</a></div>
+<p class="receipt-footnote">Struk ini merupakan ringkasan data booking dari sistem V35 ARENA. Status pembayaran mengikuti verifikasi admin. Jika ada kesalahan data, silakan hubungi admin V35 ARENA.</p>
+</section>
+</section>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const client=window.supabase.createClient("https://dvlxseerluercqqqgqmb.supabase.co","sb_publishable_CqIcYbJgdNhLc8eogMeRpA_fWwUKi3f");
+const form=document.getElementById("receiptLookup");
+const codeInput=document.getElementById("receiptCode");
+const phoneInput=document.getElementById("receiptPhone");
+const alertBox=document.getElementById("receiptAlert");
+const result=document.getElementById("receiptResult");
+const rupiah=n=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(n||0));
+const setText=(id,value)=>document.getElementById(id).textContent=value;
+const dateFmt=v=>new Date(v+"T00:00:00").toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+const timeFmt=v=>String(v).slice(0,5);
+const params=new URLSearchParams(location.search);
+if(params.get("kode"))codeInput.value=params.get("kode");
+form.addEventListener("submit",async e=>{
+ e.preventDefault();result.classList.remove("visible");alertBox.textContent="";
+ const code=codeInput.value.trim().toUpperCase();
+ const phone=phoneInput.value.replace(/[^0-9]/g,"");
+ if(phone.length<9||phone.length>15){alertBox.textContent="Periksa nomor WhatsApp (9–15 digit).";return;}
+ const btn=document.getElementById("lookupButton");btn.disabled=true;btn.textContent="MENCARI...";
+ try{
+  const {data,error}=await client.rpc("get_customer_booking",{p_booking_code:code,p_customer_phone:phone});
+  if(error)throw error;
+  const b=Array.isArray(data)?data[0]:null;
+  if(!b){alertBox.textContent="Booking tidak ditemukan. Periksa kembali kode booking dan nomor WhatsApp.";return;}
+  const start=timeFmt(b.start_time),endHour=Number(start.slice(0,2))+Number(b.duration_hours);
+  const end=String(endHour).padStart(2,"0")+":00";
+  const bookingLabels={pending:"MENUNGGU KONFIRMASI",confirmed:"TERKONFIRMASI",rejected:"DITOLAK",cancelled:"DIBATALKAN"};
+  const paymentLabels={unpaid:"BELUM BAYAR",pending_verification:"MENUNGGU VERIFIKASI DP",dp_paid:"DP SUDAH DIVERIFIKASI",paid:"LUNAS",refunded:"DIKEMBALIKAN"};
+  const status=bookingLabels[b.booking_status]||b.booking_status;
+  setText("outCode",b.booking_code);setText("outStatus",status);
+  setText("outName",b.customer_name);setText("outDate",dateFmt(b.booking_date));
+  setText("outTime",start+" WIB");setText("outDuration",b.duration_hours+" jam");
+  setText("outEnd",end+" WIB");setText("outCreated",new Date(b.created_at).toLocaleString("id-ID"));
+  setText("outBookingStatus",status);setText("outPaymentStatus",paymentLabels[b.payment_status]||b.payment_status);
+  setText("outRate",rupiah(b.price_per_hour)+"/jam");setText("outTotal",rupiah(b.total_price));
+  setText("outDp",rupiah(b.dp_required));setText("outBalance",rupiah(Math.max(0,Number(b.total_price)-Number(b.dp_required))));
+  result.classList.add("visible");
+ }catch(err){console.error(err);alertBox.textContent="Gagal mengambil data booking. Coba lagi beberapa saat.";}
+ finally{btn.disabled=false;btn.textContent="CARI BOOKING ↗";}
+});
+document.getElementById("printReceipt").addEventListener("click",()=>window.print());
+</script>
+</body>
+</html>
