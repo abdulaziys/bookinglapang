@@ -73,6 +73,11 @@ const money=n=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",ma
 const escapeHtml=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function showNotice(text,isError=false){notice.textContent=text;notice.classList.remove("hidden");notice.style.background=isError?"#fce8e5":"#edf5e2";}
 let dashboardLoading=false,dashboardReady=false;
+// Helper tanggal harus tersedia sebelum kalender admin diinisialisasi.
+const jakartaDate=()=>new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Jakarta"}));
+const dateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")).join("-");
+const todayKey=dateKey(jakartaDate());
+const adminMaxDate=(()=>{const d=jakartaDate();d.setDate(d.getDate()+90);return dateKey(d);})();
 async function showDashboard(user){
  if(!user)return;
  if(user?.app_metadata?.role!=="admin"){
@@ -94,7 +99,7 @@ async function showDashboard(user){
  }finally{dashboardLoading=false;}
 }
 let adminBookings=[],adminBlocks=[],adminCalendarMonth=new Date(jakartaDate().getFullYear(),jakartaDate().getMonth(),1),adminSelectedDate=todayKey;
-const adminMaxDate=(()=>{const d=jakartaDate();d.setDate(d.getDate()+90);return dateKey(d);})();
+
 const adminMonthLabel=document.getElementById("adminCalLabel"),adminCalendarDays=document.getElementById("adminCalendarDays"),adminCalendarDetail=document.getElementById("adminCalendarDetail");
 function renderAdminCalendar(){
  if(!adminCalendarDays)return;
@@ -180,9 +185,7 @@ async function loadBookings(){
 }
 
 const blockDate=document.getElementById("blockDate"),blockStart=document.getElementById("blockStart"),blockDuration=document.getElementById("blockDuration"),blockForm=document.getElementById("blockForm"),blockList=document.getElementById("blockList");
-const jakartaDate=()=>new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Jakarta"}));
-const dateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
-const todayKey=dateKey(jakartaDate());blockDate.min=todayKey;const maxD=jakartaDate();maxD.setDate(maxD.getDate()+90);blockDate.max=dateKey(maxD);blockDate.value=todayKey;
+blockDate.min=todayKey;blockDate.max=adminMaxDate;blockDate.value=todayKey;
 for(let h=7;h<=22;h++){const o=document.createElement("option");o.value=String(h).padStart(2,"0")+":00";o.textContent=o.value+" WIB";blockStart.appendChild(o);}
 async function loadBlocks(){
  blockList.innerHTML='<p class="muted">Memuat jadwal ditutup...</p>';
