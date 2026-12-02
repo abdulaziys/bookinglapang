@@ -25,7 +25,7 @@ td select{max-width:140px;padding:8px;border:1px solid #ccd4c4;border-radius:5px
 .proof-link{display:inline-flex;flex-direction:column;align-items:flex-start;gap:6px;padding:8px 10px;background:#eaf3df;color:#29451f;border-radius:5px;font-weight:900;text-decoration:none;font-size:10px}.proof-thumb{display:block;width:92px;height:72px;object-fit:cover;border:1px solid #dce3d5;border-radius:4px}.verify-actions{min-width:150px}.verify-btn,.reject-btn{display:block;width:100%;margin:3px 0;padding:8px 9px;font-size:10px}.reject-btn{background:#fce8e5;color:#8a2820}.empty{text-align:center;padding:30px;color:#7b8575}
 .calendar-toolbar{display:flex;align-items:center;gap:10px}.calendar-toolbar button{padding:8px 13px;font-size:18px}.calendar-toolbar b{min-width:130px;text-align:center;font-size:13px}.admin-calendar-legend{display:flex;flex-wrap:wrap;gap:16px;margin:16px 0 10px;font-size:11px;color:#596653}.admin-calendar-legend span{display:flex;align-items:center;gap:6px}.dot{width:9px;height:9px;border-radius:50%;display:inline-block}.dot.booked{background:#d66a5e}.dot.blocked{background:#d6a13b}.dot.free{background:#72ad45}.admin-calendar-weekdays,.admin-calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}.admin-calendar-weekdays{margin-bottom:6px}.admin-calendar-weekdays span{font-size:9px;font-weight:900;color:#7a8574;padding:7px 0}.admin-cal-day{min-height:62px;border:1px solid #e0e6da;background:#fbfcf9;border-radius:6px;padding:7px 3px;color:#263321;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}.admin-cal-day strong{font-size:13px}.admin-cal-day small{font-size:8px;color:#687462}.admin-cal-day .dots{display:flex;gap:4px}.admin-cal-day.selected{outline:2px solid #85b94e;background:#eff8e6}.admin-cal-day.today strong{color:#54852f}.admin-cal-day.out-range{opacity:.35;cursor:default;background:#f0f1ed}.admin-calendar-detail{margin-top:18px;padding:15px;background:#f6f8f3;border:1px solid #e1e7da;border-radius:7px}.admin-calendar-detail h3{font-size:16px;margin:0 0 10px}.admin-schedule-row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #e0e6da;font-size:12px}.admin-schedule-row small{display:block;color:#788272;margin-top:4px}.schedule-tag{font-size:9px;font-weight:900;padding:5px 7px;border-radius:4px;background:#e7f0df;color:#355528;white-space:nowrap}.schedule-tag.blocked{background:#fff0d5;color:#80520b}.schedule-tag.pending{background:#fff1d9;color:#80520b}@media(max-width:600px){.admin-calendar-weekdays,.admin-calendar-days{gap:3px}.admin-cal-day{min-height:54px;padding:5px 1px}.admin-cal-day small{font-size:7px}.calendar-toolbar{gap:5px}.calendar-toolbar b{min-width:105px;font-size:11px}.admin-calendar-detail{padding:11px}.admin-schedule-row{align-items:flex-start;flex-direction:column}}.block-form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end}.block-form label{font-size:11px;font-weight:800;color:#56634e}.block-form input,.block-form select{display:block;width:100%;padding:11px;border:1px solid #cbd3c3;border-radius:6px;margin:7px 0 0}.block-form button{grid-column:1/-1}.block-list{display:grid;gap:8px;margin-top:14px}.block-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;background:#f5f7f1;border:1px solid #e0e5d9;border-radius:6px;font-size:12px}.block-row small{display:block;color:#758071;margin-top:4px}@media(max-width:700px){.block-form{grid-template-columns:1fr 1fr}.block-row{align-items:flex-start;flex-direction:column}}
 @media(max-width:600px){header{padding:16px}.brand{font-size:18px}main{margin:22px auto}.panel{padding:17px}.stats{grid-template-columns:1fr}.toolbar h2{font-size:19px}}
-</style>
+.member-admin-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}.member-admin-summary>div{padding:15px;background:#1b261b;color:#fff;border-radius:7px}.member-admin-summary small{display:block;font-size:9px;color:#b6c0af;letter-spacing:1px}.member-admin-summary strong{display:block;font-size:22px;margin-top:6px}.member-table{min-width:1050px}.member-table input,.member-table select{padding:8px;margin:3px 0;width:100%;min-width:95px;border:1px solid #cbd3c3;border-radius:5px;font-size:11px}.member-table .member-save{padding:8px 10px;font-size:10px;width:100%;margin-top:4px}.member-admin-tools{min-width:185px}.member-code{font-weight:900;color:#4a702c}.member-table td small{color:#7c8777}@media(max-width:600px){.member-admin-summary{grid-template-columns:1fr 1fr}.member-admin-summary>div:last-child{grid-column:1/-1}}</style>
 </head>
 <body>
 <header><div class="brand">V<span>35</span> ARENA <small> / ADMIN</small></div><small>BOOKING MANAGEMENT</small></header>
@@ -60,7 +60,13 @@ td select{max-width:140px;padding:8px;border:1px solid #ccd4c4;border-radius:5px
 <div id="adminCalendarDetail" class="admin-calendar-detail"><p class="muted">Pilih tanggal pada kalender untuk melihat rincian jadwal.</p></div>
 </div>
 <div class="panel"><div class="toolbar"><h2>Daftar Reservasi</h2><span class="muted">Maksimal 100 data terbaru/terdekat</span></div><div class="table-wrap"><table><thead><tr><th>KODE BOOKING</th><th>TANGGAL & JAM</th><th>PEMESAN</th><th>KONTAK</th><th>DURASI</th><th>TOTAL</th><th>STATUS BOOKING</th><th>PEMBAYARAN</th><th>BUKTI DP</th><th>VERIFIKASI</th></tr></thead><tbody id="bookingRows"><tr><td colspan="10" class="empty">Memuat data...</td></tr></tbody></table></div></div>
-</section>
+<div class="panel" id="memberManagement">
+<div class="toolbar"><div><h2>Manajemen Member</h2><span class="muted">Cari member, lihat aktivitas booking, dan atur poin serta level keanggotaan.</span></div><button class="secondary" id="refreshMembers" type="button">MUAT ULANG MEMBER</button></div>
+<div class="member-admin-summary"><div><small>TOTAL MEMBER TERDAFTAR</small><strong id="adminMemberCount">0</strong></div><div><small>PROGRAM LEVEL</small><strong>4 LEVEL</strong></div><div><small>POIN</small><strong>MANUAL</strong></div></div>
+<input id="memberSearch" type="search" placeholder="Cari nama, kode member, atau nomor WhatsApp..." aria-label="Cari member">
+<p class="muted">Perubahan poin dan level dicatat sebagai tindakan admin. Poin tidak diberikan otomatis sebelum aturan loyalitas ditetapkan.</p>
+<div class="table-wrap"><table class="member-table"><thead><tr><th>MEMBER</th><th>WHATSAPP</th><th>POIN</th><th>LEVEL</th><th>TOTAL BOOKING</th><th>TERDAFTAR</th><th>ATUR BENEFIT</th></tr></thead><tbody id="memberRows"><tr><td colspan="7" class="empty">Memuat member...</td></tr></tbody></table></div>
+</div></section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -91,7 +97,7 @@ async function showDashboard(user){
  loginNotice.textContent="Login berhasil. Memuat dashboard...";
  loginSection.classList.add("hidden");dashboard.classList.remove("hidden");
  try{
-  await Promise.all([loadBookings(),loadBlocks(),loadAdminCalendarBookings()]);
+  await Promise.all([loadBookings(),loadBlocks(),loadAdminCalendarBookings(),loadMembers()]);
   dashboardReady=true;
  }catch(error){
   showNotice("Dashboard gagal dimuat: "+(error?.message||"Kesalahan tidak diketahui"),true);
@@ -217,6 +223,42 @@ blockForm.addEventListener("submit",async e=>{
  if(error){showNotice(error.message.includes("sudah ada booking")?"Tidak bisa menutup jadwal karena sudah ada booking aktif.": "Gagal menutup jadwal: "+error.message,true);return;}
  document.getElementById("blockReason").value="";showNotice("Jadwal berhasil ditutup. Pelanggan tidak dapat memilih rentang tersebut.");await Promise.all([loadBlocks(),loadBookings()]);
 });
+
+let adminMemberCache=[];
+const memberRows=document.getElementById("memberRows");
+const memberSearch=document.getElementById("memberSearch");
+function renderMembers(){
+ const term=(memberSearch.value||"").trim().toLowerCase();
+ const rows=adminMemberCache.filter(m=>[m.full_name,m.member_code,m.phone].some(v=>String(v||"").toLowerCase().includes(term)));
+ if(!rows.length){memberRows.innerHTML='<tr><td colspan="7" class="empty">Tidak ada member yang cocok.</td></tr>';return;}
+ memberRows.innerHTML=rows.map(m=>{
+  const created=new Date(m.created_at).toLocaleDateString("id-ID",{day:"2-digit",month:"short",year:"numeric"});
+  return '<tr><td><b>'+escapeHtml(m.full_name||"Tanpa nama")+'</b><br><small class="member-code">'+escapeHtml(m.member_code||"")+'</small></td><td>'+escapeHtml(m.phone||"-")+'</td><td><b>'+Number(m.points||0).toLocaleString("id-ID")+'</b> poin</td><td><b>'+escapeHtml(m.tier||"BRONZE")+'</b></td><td>'+Number(m.booking_count||0)+'</td><td>'+created+'</td><td class="member-admin-tools"><label><small>Perubahan poin (+/-)</small><input type="number" step="1" min="-100000" max="100000" value="0" data-points="'+m.id+'"></label><label><small>Level member</small><select data-tier="'+m.id+'"><option value="">Tidak diubah</option>'+["BRONZE","SILVER","GOLD","PLATINUM"].map(t=>'<option value="'+t+'" '+(m.tier===t?"selected":"")+'>'+t+'</option>').join("")+'</select></label><label><small>Alasan perubahan</small><input type="text" maxlength="250" placeholder="Contoh: bonus loyalitas" data-reason="'+m.id+'"></label><button class="member-save" type="button" data-save-member="'+m.id+'">SIMPAN PERUBAHAN</button></td></tr>';
+ }).join("");
+ memberRows.querySelectorAll("[data-save-member]").forEach(btn=>btn.addEventListener("click",async()=>{
+  const id=btn.dataset.saveMember,delta=Number(memberRows.querySelector('[data-points="'+id+'"]').value||0),tier=memberRows.querySelector('[data-tier="'+id+'"]').value||null,reason=memberRows.querySelector('[data-reason="'+id+'"]').value.trim();
+  if(!Number.isInteger(delta)||Math.abs(delta)>100000){showNotice("Perubahan poin harus bilangan bulat antara -100.000 sampai 100.000.",true);return;}
+  if(delta===0&&tier===null){showNotice("Tidak ada perubahan yang dipilih.",true);return;}
+  if(reason.length<3){showNotice("Isi alasan perubahan minimal 3 karakter.",true);return;}
+  if(!confirm("Simpan perubahan poin/level untuk "+(adminMemberCache.find(x=>x.id===id)?.full_name||"member")+"?"))return;
+  btn.disabled=true;btn.textContent="MENYIMPAN...";
+  const {data,error}=await db.rpc("admin_update_member_rewards",{p_member_id:id,p_points_delta:delta,p_new_tier:tier,p_reason:reason});
+  if(error){showNotice("Perubahan gagal: "+error.message,true);btn.disabled=false;btn.textContent="SIMPAN PERUBAHAN";return;}
+  showNotice("Benefit member berhasil diperbarui. Poin sekarang: "+Number(data?.[0]?.points??0).toLocaleString("id-ID")+".");
+  await loadMembers();
+ }));
+}
+async function loadMembers(){
+ memberRows.innerHTML='<tr><td colspan="7" class="empty">Memuat daftar member...</td></tr>';
+ const {data,error}=await db.rpc("admin_list_members");
+ if(error){memberRows.innerHTML='<tr><td colspan="7" class="empty">Gagal memuat member: '+escapeHtml(error.message)+'</td></tr>';showNotice("Gagal memuat daftar member: "+error.message,true);return;}
+ adminMemberCache=data||[];
+ document.getElementById("adminMemberCount").textContent=adminMemberCache.length;
+ renderMembers();
+}
+memberSearch.addEventListener("input",renderMembers);
+document.getElementById("refreshMembers").addEventListener("click",loadMembers);
+
 document.getElementById("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();
  const submit=e.currentTarget.querySelector('button[type="submit"]');
@@ -232,7 +274,7 @@ document.getElementById("loginForm").addEventListener("submit",async e=>{
  }catch(error){loginNotice.textContent="Terjadi kesalahan saat login: "+(error?.message||"Silakan coba lagi.");}
  finally{submit.disabled=false;submit.textContent="MASUK";}
 });
-document.getElementById("refresh").addEventListener("click",()=>Promise.all([loadBookings(),loadBlocks(),loadAdminCalendarBookings()]));
+document.getElementById("refresh").addEventListener("click",()=>Promise.all([loadBookings(),loadBlocks(),loadAdminCalendarBookings(),loadMembers()]));
 document.getElementById("logout").addEventListener("click",async()=>{await db.auth.signOut();dashboard.classList.add("hidden");loginSection.classList.remove("hidden");});
 db.auth.getSession().then(({data,error})=>{
  if(error){loginNotice.textContent="Gagal memeriksa sesi: "+error.message;return;}
