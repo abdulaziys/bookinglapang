@@ -302,4 +302,5 @@ document.getElementById("paymentProofForm").addEventListener("submit",async even
  finally{btn.disabled=false;btn.innerHTML='KIRIM BUKTI KE ADMIN <span>↗</span>';}
 });
 
+(async()=>{try{const {data:{session}}=await supabaseClient.auth.getSession();if(!session?.user)return;const {data:profile}=await supabaseClient.from("member_profiles").select("full_name,phone").eq("id",session.user.id).maybeSingle();if(profile){const n=document.getElementById("customerName"),p=document.getElementById("customerPhone");if(n&&!n.value)n.value=profile.full_name||"";if(p&&!p.value)p.value=profile.phone||"";}}catch(error){console.warn("V35 member prefill:",error);}})();
 renderSlots();updateEstimate();loadBookedSlots({resetSelection:true});loadCalendar();
