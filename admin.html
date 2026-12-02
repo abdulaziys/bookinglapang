@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101710">
+<title>V35 ARENA — Admin Booking</title>
+<style>
+:root{--bg:#101710;--panel:#1b261b;--lime:#b7f34a;--muted:#a2ad9d;--line:#344132;--white:#f4f5ed}
+*{box-sizing:border-box}body{margin:0;background:#f1f2eb;color:#172117;font-family:Arial,sans-serif}
+header{background:var(--bg);color:white;padding:20px 5%;display:flex;justify-content:space-between;align-items:center}
+.brand{font-weight:900;letter-spacing:2px;font-size:22px}.brand span{color:var(--lime)}header small{color:#aeb8a7;font-size:10px;letter-spacing:1px}
+main{max-width:1200px;margin:35px auto;padding:0 18px}
+h1{font-size:30px;margin:0 0 8px}.muted{color:#758071;font-size:13px;line-height:1.6}
+.panel{background:#fff;border:1px solid #e0e5d9;padding:24px;margin:20px 0;border-radius:10px;box-shadow:0 8px 28px #15200d0b}
+input,button,select{font:inherit}input{width:100%;padding:13px;border:1px solid #cbd3c3;border-radius:6px;margin:7px 0 14px}
+button{border:0;border-radius:6px;padding:12px 17px;background:var(--lime);font-weight:800;cursor:pointer;color:#15200f}button:disabled{opacity:.5}
+.secondary{background:#e9eee3}.danger{background:#fce8e5;color:#8a2820}
+#login{max-width:420px;margin:55px auto}.hidden{display:none!important}
+#notice{padding:12px;background:#edf5e2;border-radius:6px;font-size:13px;margin:12px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat{background:var(--panel);color:white;padding:18px;border-radius:8px}.stat small{display:block;color:#b6c0af;font-size:11px}.stat strong{font-size:24px;display:block;margin-top:8px}
+.toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:850px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #e5e9e0;font-size:12px;vertical-align:middle}th{font-size:10px;letter-spacing:1px;color:#65705f}
+td select{max-width:140px;padding:8px;border:1px solid #ccd4c4;border-radius:5px;background:#fff;font-size:11px}
+.empty{text-align:center;padding:30px;color:#7b8575}
+@media(max-width:600px){header{padding:16px}.brand{font-size:18px}main{margin:22px auto}.panel{padding:17px}.stats{grid-template-columns:1fr}.toolbar h2{font-size:19px}}
+</style>
+</head>
+<body>
+<header><div class="brand">V<span>35</span> ARENA <small> / ADMIN</small></div><small>BOOKING MANAGEMENT</small></header>
+<main>
+<section id="login" class="panel">
+<h1>Admin Login</h1><p class="muted">Masuk menggunakan akun admin V35 ARENA.</p>
+<form id="loginForm"><label>Email</label><input id="email" type="email" autocomplete="username" required><label>Password</label><input id="password" type="password" autocomplete="current-password" required><button type="submit">MASUK</button></form>
+<div id="loginNotice" class="muted" aria-live="polite"></div>
+</section>
+<section id="dashboard" class="hidden">
+<div class="toolbar"><div><h1>Dashboard Booking</h1><p class="muted">Kelola reservasi dan status pembayaran lapangan.</p></div><div><button class="secondary" id="refresh">REFRESH</button> <button class="danger" id="logout">KELUAR</button></div></div>
+<div id="notice" class="hidden" aria-live="polite"></div>
+<div class="stats">
+<div class="stat"><small>MENUNGGU KONFIRMASI</small><strong id="pendingCount">0</strong></div>
+<div class="stat"><small>BOOKING DIKONFIRMASI</small><strong id="confirmedCount">0</strong></div>
+<div class="stat"><small>NILAI BOOKING DIKONFIRMASI</small><strong id="revenue">Rp0</strong></div>
+</div>
+<div class="panel"><div class="toolbar"><h2>Daftar Reservasi</h2><span class="muted">Maksimal 100 data terbaru/terdekat</span></div><div class="table-wrap"><table><thead><tr><th>TANGGAL & JAM</th><th>PEMESAN</th><th>KONTAK</th><th>DURASI</th><th>TOTAL</th><th>STATUS BOOKING</th><th>PEMBAYARAN</th></tr></thead><tbody id="bookingRows"><tr><td colspan="7" class="empty">Memuat data...</td></tr></tbody></table></div></div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="https://dvlxseerluercqqqgqmb.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_CqIcYbJgdNhLc8eogMeRpA_fWwUKi3f";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const loginSection=document.getElementById("login"),dashboard=document.getElementById("dashboard");
+const loginNotice=document.getElementById("loginNotice"),notice=document.getElementById("notice");
+const money=n=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(n||0);
+const escapeHtml=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function showNotice(text,isError=false){notice.textContent=text;notice.classList.remove("hidden");notice.style.background=isError?"#fce8e5":"#edf5e2";}
+async function showDashboard(user){
+ if(user?.app_metadata?.role!=="admin"){await db.auth.signOut();loginNotice.textContent="Akun ini belum memiliki hak admin. Hubungi pengelola project.";return;}
+ loginSection.classList.add("hidden");dashboard.classList.remove("hidden");await loadBookings();
+}
+async function loadBookings(){
+ const tbody=document.getElementById("bookingRows");tbody.innerHTML='<tr><td colspan="7" class="empty">Memuat data...</td></tr>';
+ const {data,error}=await db.from("bookings").select("*").order("booking_date",{ascending:true}).order("start_time",{ascending:true}).limit(100);
+ if(error){tbody.innerHTML='<tr><td colspan="7" class="empty">Gagal memuat data. Periksa hak akses admin.</td></tr>';showNotice(error.message,true);return;}
+ const rows=data||[];
+ document.getElementById("pendingCount").textContent=rows.filter(x=>x.status==="pending").length;
+ document.getElementById("confirmedCount").textContent=rows.filter(x=>x.status==="confirmed").length;
+ document.getElementById("revenue").textContent=money(rows.filter(x=>x.status==="confirmed").reduce((s,x)=>s+Number(x.total_price),0));
+ if(!rows.length){tbody.innerHTML='<tr><td colspan="7" class="empty">Belum ada booking.</td></tr>';return;}
+ const statuses=["pending","confirmed","rejected","cancelled"],payments=["unpaid","dp_paid","paid","refunded"];
+ tbody.innerHTML=rows.map(row=>{
+ const date=new Date(row.booking_date+"T00:00:00").toLocaleDateString("id-ID",{day:"2-digit",month:"short",year:"numeric"});
+ const opts=(items,current)=>items.map(v=>'<option value="'+v+'" '+(v===current?"selected":"")+'>'+v.toUpperCase()+'</option>').join("");
+ return '<tr><td><b>'+date+'</b><br>'+String(row.start_time).slice(0,5)+' WIB</td><td>'+escapeHtml(row.customer_name)+'<br><small>'+escapeHtml(row.notes||"")+'</small></td><td>'+escapeHtml(row.customer_phone)+'</td><td>'+row.duration_hours+' jam</td><td><b>'+money(row.total_price)+'</b></td><td><select data-id="'+row.id+'" data-field="status">'+opts(statuses,row.status)+'</select></td><td><select data-id="'+row.id+'" data-field="payment_status">'+opts(payments,row.payment_status)+'</select></td></tr>';
+ }).join("");
+ tbody.querySelectorAll("select").forEach(select=>select.addEventListener("change",async()=>{
+  const {error}=await db.from("bookings").update({[select.dataset.field]:select.value}).eq("id",select.dataset.id);
+  if(error){showNotice("Gagal mengubah status: "+error.message,true);await loadBookings();return;}
+  showNotice("Status booking berhasil diperbarui.");await loadBookings();
+ }));
+}
+document.getElementById("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();loginNotice.textContent="Memeriksa akun...";
+ const {data,error}=await db.auth.signInWithPassword({email:document.getElementById("email").value,password:document.getElementById("password").value});
+ if(error){loginNotice.textContent=error.message;return;}await showDashboard(data.user);
+});
+document.getElementById("refresh").addEventListener("click",loadBookings);
+document.getElementById("logout").addEventListener("click",async()=>{await db.auth.signOut();dashboard.classList.add("hidden");loginSection.classList.remove("hidden");});
+db.auth.getSession().then(({data})=>{if(data.session)showDashboard(data.session.user);});
+db.auth.onAuthStateChange((_event,session)=>{if(session)showDashboard(session.user);});
+</script>
+</body>
+</html>
