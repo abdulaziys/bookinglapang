@@ -24,10 +24,13 @@ Di Supabase Dashboard → Authentication → URL Configuration, tambahkan URL be
 
 Pastikan Email provider aktif. Jika konfirmasi email aktif, member harus membuka tautan verifikasi sebelum login.
 
-## Tahap berikutnya
-1. Halaman admin untuk daftar dan detail member.
-2. Uji penuh alur pembayaran booking lunas → pemberian poin otomatis → perubahan level → riwayat member.
-3. Tetapkan benefit khusus tiap level jika program promosi sudah siap.
+## Tampilan benefit member
+- Dashboard member menampilkan level aktif, progres ke level berikutnya, dan jumlah poin yang masih dibutuhkan.
+- BRONZE: mulai mengumpulkan poin.
+- SILVER: akses informasi promo khusus member.
+- GOLD: layanan bantuan reservasi prioritas.
+- PLATINUM: pengalaman VIP dan layanan member prioritas.
+- Deskripsi benefit ditampilkan sebagai informasi program. Diskon atau potongan harga belum otomatis diterapkan ke harga booking; ketentuan finansial perlu disetujui pemilik terlebih dahulu.
 
 ## Manajemen member oleh admin
 
