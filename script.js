@@ -106,9 +106,10 @@ function renderSlots(){
    const past=isPastSlot(hour);
    const beyond=hour+duration>23;
    if(booked){
+     const blocked=bookedSlots.some(row=>row.booking_status==="blocked"&&overlaps(hour*60,(hour+duration)*60,Number(String(row.start_time).slice(0,2))*60,Number(String(row.start_time).slice(0,2))*60+Number(row.duration_hours)*60));
      button.classList.add("booked");button.disabled=true;
-     button.innerHTML=value+"<small>BOOKED</small>";
-     button.setAttribute("aria-label",value+" sudah dibooking");
+     button.innerHTML=value+"<small>"+(blocked?"DITUTUP":"BOOKED")+"</small>";
+     button.setAttribute("aria-label",value+(blocked?" ditutup admin":" sudah dibooking"));
    }else if(past||beyond||!slotsLoaded){
      button.classList.add("unavailable");button.disabled=true;
      button.innerHTML=value+"<small>"+(past?"LEWAT":beyond?"TUTUP": "MEMUAT")+"</small>";
