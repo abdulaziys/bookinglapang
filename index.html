@@ -44,12 +44,15 @@
     <section class="booking-strip" id="booking">
       <div class="booking-intro"><span class="section-kicker">RESERVE YOUR SPOT</span><h2>AMANKAN<br><span>JADWALMU.</span></h2><p>Pilih tanggal dan jam bermain. Kami bantu konfirmasi booking-mu.</p></div>
       <form class="booking-form" id="bookingForm">
-        <label>NAMA PEMESAN<input id="customerName" type="text" placeholder="Nama kamu" required></label>
+        <label>NAMA PEMESAN<input id="customerName" type="text" maxlength="100" placeholder="Nama kamu" required></label>
+        <label>NO. WHATSAPP<input id="customerPhone" type="tel" inputmode="tel" maxlength="20" placeholder="08xxxxxxxxxx" required></label>
         <label>TANGGAL MAIN<input id="bookingDate" type="date" required></label>
         <label>JAM MULAI<select id="bookingTime" required><option value="">Pilih jam</option><option>07:00</option><option>08:00</option><option>09:00</option><option>10:00</option><option>11:00</option><option>12:00</option><option>13:00</option><option>14:00</option><option>15:00</option><option>16:00</option><option>17:00</option><option>18:00</option><option>19:00</option><option>20:00</option><option>21:00</option><option>22:00</option></select></label>
         <label>DURASI<select id="bookingDuration"><option value="1">1 Jam</option><option value="2">2 Jam</option><option value="3">3 Jam</option></select></label>
-        <button class="btn btn-dark booking-submit" type="submit">CEK & BOOKING <span>↗</span></button>
-        <p class="form-note">* Jadwal akan dikonfirmasi oleh admin melalui WhatsApp.</p>
+        <label>CATATAN (OPSIONAL)<input id="bookingNotes" type="text" maxlength="500" placeholder="Contoh: nama tim"></label>
+        <div class="booking-estimate" id="bookingEstimate">Pilih jam untuk melihat estimasi harga.</div>
+        <button class="btn btn-dark booking-submit" type="submit">SIMPAN BOOKING <span>↗</span></button>
+        <p class="form-note" id="bookingMessage" aria-live="polite">* Booking akan tersimpan sebagai menunggu konfirmasi selama 15 menit.</p>
       </form>
     </section>
 
@@ -62,8 +65,8 @@
       <div class="facility-grid"><article class="facility-card large"><div class="facility-art turf-art"><span class="art-label">01 / THE FIELD</span><div class="mini-pitch"><i></i><i></i><i></i></div></div><div><h3>MINI SOCCER FIELD</h3><p>Area bermain mini soccer untuk pertandingan yang intens dan menyenangkan.</p></div></article><article class="facility-card"><div class="facility-art light-art"><span class="art-label">02 / LIGHTING</span><div class="light-beam">✳</div></div><div><h3>LIGHTING SYSTEM</h3><p>Nikmati suasana bermain sore hingga malam.</p></div></article><article class="facility-card"><div class="facility-art team-art"><span class="art-label">03 / TEAM TIME</span><div class="team-symbol">V35<span>✦</span></div></div><div><h3>TEAM EXPERIENCE</h3><p>Tempat berkumpul dan membangun kekompakan tim.</p></div></article></div>
     </div></section>
 
-    <section class="section pricing-section" id="pricing"><div class="section-heading"><div><span class="section-kicker">03 / SIMPLE PRICING</span><h2>PICK YOUR<br><em>PLAY TIME.</em></h2></div><p>Harga contoh berikut bisa disesuaikan dengan tarif resmi lapangan. Hubungi admin untuk informasi promo dan ketersediaan.</p></div>
-      <div class="price-grid"><article class="price-card"><span class="price-label">DAY SESSION</span><h3>SIANG</h3><div class="price">Rp250K<small> / JAM</small></div><p>07.00 — 16.00 WIB</p><a href="#booking">PILIH JADWAL ↗</a></article><article class="price-card featured"><span class="popular">MOST WANTED</span><span class="price-label">NIGHT SESSION</span><h3>MALAM</h3><div class="price">Rp350K<small> / JAM</small></div><p>17.00 — 23.00 WIB</p><a href="#booking">PILIH JADWAL ↗</a></article><article class="price-card"><span class="price-label">TEAM PACKAGE</span><h3>PAKET 2 JAM</h3><div class="price">Rp650K<small> / 2 JAM</small></div><p>Lebih hemat untuk tim kamu</p><a href="#booking">PILIH JADWAL ↗</a></article></div>
+    <section class="section pricing-section" id="pricing"><div class="section-heading"><div><span class="section-kicker">03 / SIMPLE PRICING</span><h2>PICK YOUR<br><em>PLAY TIME.</em></h2></div><p>Tarif contoh V35 ARENA. Harga dihitung otomatis berdasarkan jam mulai yang dipilih.</p></div>
+      <div class="price-grid"><article class="price-card"><span class="price-label">DAY SESSION</span><h3>SIANG</h3><div class="price">Rp250K<small> / JAM</small></div><p>07.00 — 16.00 WIB</p><a href="#booking">PILIH JADWAL ↗</a></article><article class="price-card featured"><span class="popular">MOST WANTED</span><span class="price-label">NIGHT SESSION</span><h3>MALAM</h3><div class="price">Rp300K<small> / JAM</small></div><p>17.00 — 23.00 WIB</p><a href="#booking">PILIH JADWAL ↗</a></article><article class="price-card"><span class="price-label">TEAM PACKAGE</span><h3>PAKET 2 JAM</h3><div class="price">Mulai Rp500K<small> / 2 JAM</small></div><p>Rp500K siang · Rp600K malam</p><a href="#booking">PILIH JADWAL ↗</a></article></div>
     </section>
 
     <section class="gallery-section" id="gallery"><div class="section gallery-inner"><div class="section-heading light-heading"><div><span class="section-kicker">04 / MOMENTS AT V35</span><h2>THE GAME<br><em>LOOKS GOOD.</em></h2></div><p>Setiap pertandingan punya cerita. Ini tempat cerita berikutnya dimulai.</p></div><div class="gallery-grid"><div class="gallery-tile gallery-one"><span>01 / THE PITCH</span><b>OWN<br>THE FIELD.</b></div><div class="gallery-tile gallery-two"><span>02 / THE CREW</span><b>ONE TEAM.<br>ONE DREAM.</b></div><div class="gallery-tile gallery-three"><span>03 / GAME NIGHT</span><b>LIGHTS<br>ON.</b></div></div></div></section>
@@ -73,6 +76,7 @@
     <section class="cta-section"><span class="section-kicker">YOUR TEAM IS WAITING</span><h2>LET'S MAKE<br><em>IT A MATCH.</em></h2><a class="btn btn-dark" href="#booking">BOOK YOUR FIELD <span>↗</span></a><div class="cta-ball">⚽</div></section>
   </main>
   <footer class="footer"><a class="brand footer-brand" href="#home"><span class="brand-mark">V<span>35</span></span><span class="brand-name">ARENA<small>MINI SOCCER CLUB</small></span></a><p>GOOD GAME. GREAT MEMORIES.</p><div><a href="#about">ABOUT</a><a href="#booking">BOOKING</a><a href="#location">LOCATION</a></div><small>© <span id="year"></span> V35 ARENA. ALL RIGHTS RESERVED.</small></footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="script.js"></script>
 </body>
 </html>
