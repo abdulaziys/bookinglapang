@@ -50,3 +50,12 @@ Catatan: database tidak diubah pada tahap ini. Pemeriksaan bentrok di server mel
 - Jangan menaruh service-role/secret key di frontend.
 - Validasi slot dan harga tetap dilakukan di database, bukan hanya JavaScript.
 - Setiap perubahan skema harus disertai RLS/policy dan pengujian.
+
+
+## Tahap 3 — Pengelolaan blokir jadwal
+- [x] Admin dapat menutup tanggal dan rentang jam dengan alasan.
+- [x] Admin dapat membuka kembali jadwal yang ditutup.
+- [x] Slot tertutup tampil sebagai DITUTUP pada pemilih jadwal publik.
+- [x] Trigger database menolak booking yang bertabrakan dengan jadwal blokir.
+- [x] Admin tidak dapat menutup rentang yang sudah memiliki booking aktif.
+- [ ] Uji alur blokir melalui akun admin pada perangkat Android dan verifikasi deployment.
