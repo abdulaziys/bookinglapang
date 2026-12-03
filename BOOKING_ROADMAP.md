@@ -16,9 +16,12 @@ Catatan: database tidak diubah pada tahap ini. Pemeriksaan bentrok di server mel
 
 ## Tahap 2 — Kalender ketersediaan
 
-- Kalender tanggal yang mudah dipakai di mobile.
-- Indikator tanggal yang memiliki slot tersedia atau penuh.
-- Tetap gunakan RPC publik yang hanya mengembalikan rentang slot terisi, tanpa data pribadi pelanggan.
+- [x] Kalender tanggal bulanan dengan navigasi bulan.
+- [x] Indikator tanggal tersedia, penuh, dipilih, dan di luar rentang booking.
+- [x] Sinkronisasi kalender dengan kolom tanggal native; saat tanggal dari date picker berpindah bulan, kalender ikut berpindah.
+- [x] Status aksesibel untuk tanggal dan jam yang dipilih (aria-pressed).
+- [x] Tetap gunakan RPC get_booking_calendar yang hanya mengembalikan jumlah slot tersedia, tanpa data pribadi pelanggan.
+- [ ] Uji langsung kalender dan date picker di Android serta desktop setelah GitHub Pages selesai deploy.
 
 ## Tahap 3 — Pengelolaan blokir jadwal oleh admin
 
@@ -71,3 +74,10 @@ Catatan: database tidak diubah pada tahap ini. Pemeriksaan bentrok di server mel
 - [x] Trigger database menolak booking yang bertabrakan dengan jadwal blokir.
 - [x] Admin tidak dapat menutup rentang yang sudah memiliki booking aktif.
 - [ ] Uji alur blokir melalui akun admin pada perangkat Android dan verifikasi deployment.
+
+
+## Tahap 7 — Penyempurnaan kalender pelanggan (implementasi lanjutan)
+
+- [x] Sinkronkan bulan kalender visual ketika pelanggan memilih tanggal melalui date picker bawaan perangkat.
+- [x] Tambahkan status pilihan aksesibel pada tombol tanggal dan slot jam.
+- [ ] Uji navigasi bulan, batas 90 hari, pergantian tanggal cepat, dan pemilihan jam berdurasi 1–3 jam pada Android.
