@@ -27,6 +27,7 @@ td select{max-width:140px;padding:8px;border:1px solid #ccd4c4;border-radius:5px
 @media(max-width:600px){header{padding:16px}.brand{font-size:18px}main{margin:22px auto}.panel{padding:17px}.stats{grid-template-columns:1fr}.toolbar h2{font-size:19px}}
 .redemption-admin-note{min-width:150px;padding:8px;border:1px solid #cbd3c3;border-radius:5px;font-size:11px}.redemption-admin-actions{display:flex;gap:5px;min-width:150px}.redemption-admin-actions button{padding:8px;font-size:9px}.redemption-admin-actions .reject-redemption{background:#fce8e5;color:#8a2820}
 .member-admin-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}.member-admin-summary>div{padding:15px;background:#1b261b;color:#fff;border-radius:7px}.member-admin-summary small{display:block;font-size:9px;color:#b6c0af;letter-spacing:1px}.member-admin-summary strong{display:block;font-size:22px;margin-top:6px}.member-table{min-width:1050px}.member-table input,.member-table select{padding:8px;margin:3px 0;width:100%;min-width:95px;border:1px solid #cbd3c3;border-radius:5px;font-size:11px}.member-table .member-save{padding:8px 10px;font-size:10px;width:100%;margin-top:4px}.member-admin-tools{min-width:185px}.member-code{font-weight:900;color:#4a702c}.member-table td small{color:#7c8777}@media(max-width:600px){.member-admin-summary{grid-template-columns:1fr 1fr}.member-admin-summary>div:last-child{grid-column:1/-1}}
+.admin-page{display:none;min-width:0}.admin-page.active{display:block}.admin-page>.toolbar{margin:0 0 16px}.admin-page>.panel:first-of-type{margin-top:0}
 /* Admin sidebar layout */
 main{max-width:1440px;margin:24px auto;padding:0 22px}
 #dashboard{display:block}
@@ -54,16 +55,16 @@ main{max-width:1440px;margin:24px auto;padding:0 22px}
 <div class="admin-mobile-bar"><button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="Buka navigasi">☰ MENU</button><strong>V35 ADMIN PANEL</strong></div>
 <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 <div class="admin-layout">
-<aside class="admin-sidebar" id="adminSidebar"><div class="sidebar-brand">V<span>35</span> ARENA<small style="display:block;color:#879481;font-size:9px;letter-spacing:1.5px;margin-top:5px">ADMIN CONTROL CENTER</small></div><span class="sidebar-caption">MENU UTAMA</span><nav class="admin-nav" aria-label="Navigasi admin"><a class="active" href="#overview"><span>⌂</span>Dashboard</a><a href="#scheduleManagement"><span>◷</span>Blokir Jadwal</a><a href="#adminCalendarPanel"><span>▦</span>Kalender Operasional</a><a href="#bookingManagement"><span>▤</span>Daftar Reservasi</a><a href="#memberManagement"><span>♙</span>Manajemen Member</a><a href="#redemptionManagement"><span>✦</span>Penukaran Poin</a></nav><div class="sidebar-footer">V35 ARENA<br>Booking & Member Management</div></aside>
+<aside class="admin-sidebar" id="adminSidebar"><div class="sidebar-brand">V<span>35</span> ARENA<small style="display:block;color:#879481;font-size:9px;letter-spacing:1.5px;margin-top:5px">ADMIN CONTROL CENTER</small></div><span class="sidebar-caption">MENU UTAMA</span><nav class="admin-nav" aria-label="Navigasi admin"><a class="active" href="#" data-page="dashboard"><span>⌂</span>Dashboard</a><a href="#" data-page="schedule"><span>◷</span>Blokir Jadwal</a><a href="#" data-page="calendar"><span>▦</span>Kalender Operasional</a><a href="#" data-page="bookings"><span>▤</span>Daftar Reservasi</a><a href="#" data-page="members"><span>♙</span>Manajemen Member</a><a href="#" data-page="redemptions"><span>✦</span>Penukaran Poin</a></nav><div class="sidebar-footer">V35 ARENA<br>Booking & Member Management</div></aside>
 <div class="admin-content">
-<div class="toolbar"><div><h1>Dashboard Booking</h1><p class="muted">Kelola reservasi dan status pembayaran lapangan.</p></div><div><button class="secondary" id="refresh">REFRESH</button> <button class="danger" id="logout">KELUAR</button></div></div>
+<section class="admin-page active" data-admin-page="dashboard"><div class="toolbar"><div><h1>Dashboard Booking</h1><p class="muted">Kelola reservasi dan status pembayaran lapangan.</p></div><div><button class="secondary" id="refresh">REFRESH</button> <button class="danger" id="logout">KELUAR</button></div></div>
 <div id="notice" class="hidden" aria-live="polite"></div>
 <div class="stats" id="overview">
 <div class="stat"><small>MENUNGGU KONFIRMASI</small><strong id="pendingCount">0</strong></div>
 <div class="stat"><small>BOOKING DIKONFIRMASI</small><strong id="confirmedCount">0</strong></div>
 <div class="stat"><small>NILAI BOOKING DIKONFIRMASI</small><strong id="revenue">Rp0</strong></div>
 </div>
-<div class="panel" id="scheduleManagement"><div class="toolbar"><h2>Blokir Jadwal Lapangan</h2><span class="muted">Jadwal ditutup tidak dapat dipilih pelanggan</span></div>
+</section><section class="admin-page" data-admin-page="schedule"><div class="toolbar"><h1>Blokir Jadwal</h1><span class="muted">Atur jam operasional yang tidak tersedia untuk pelanggan.</span></div><div class="panel" id="scheduleManagement"><div class="toolbar"><h2>Blokir Jadwal Lapangan</h2><span class="muted">Jadwal ditutup tidak dapat dipilih pelanggan</span></div>
 <form id="blockForm" class="block-form">
 <label>Tanggal<input id="blockDate" type="date" required></label>
 <label>Jam mulai<select id="blockStart" required></select></label>
@@ -71,7 +72,7 @@ main{max-width:1440px;margin:24px auto;padding:0 22px}
 <label>Alasan<input id="blockReason" maxlength="160" placeholder="Contoh: perawatan rumput" required></label>
 <button type="submit" id="blockSubmit">TUTUP JADWAL</button>
 </form><div id="blockList" class="block-list"><p class="muted">Memuat jadwal yang ditutup...</p></div></div>
-<div class="panel" id="adminCalendarPanel">
+</section><section class="admin-page" data-admin-page="calendar"><div class="toolbar"><h1>Kalender Operasional</h1><span class="muted">Pantau booking dan jadwal yang ditutup.</span></div><div class="panel" id="adminCalendarPanel">
 <div class="toolbar"><div><h2>Kalender Operasional</h2><span class="muted">Pilih tanggal untuk melihat jadwal booking dan penutupan lapangan.</span></div>
 <div class="calendar-toolbar"><button type="button" class="secondary" id="adminCalPrev">‹</button><b id="adminCalLabel">Bulan Tahun</b><button type="button" class="secondary" id="adminCalNext">›</button></div></div>
 <div class="admin-calendar-legend"><span><i class="dot booked"></i> Ada booking</span><span><i class="dot blocked"></i> Ada jadwal ditutup</span><span><i class="dot free"></i> Belum terisi</span></div>
@@ -79,15 +80,15 @@ main{max-width:1440px;margin:24px auto;padding:0 22px}
 <div id="adminCalendarDays" class="admin-calendar-days"></div>
 <div id="adminCalendarDetail" class="admin-calendar-detail"><p class="muted">Pilih tanggal pada kalender untuk melihat rincian jadwal.</p></div>
 </div>
-<div class="panel" id="bookingManagement"><div class="toolbar"><h2>Daftar Reservasi</h2><span class="muted">Maksimal 100 data terbaru/terdekat</span></div><div class="table-wrap"><table><thead><tr><th>KODE BOOKING</th><th>TANGGAL & JAM</th><th>PEMESAN</th><th>KONTAK</th><th>DURASI</th><th>TOTAL</th><th>STATUS BOOKING</th><th>PEMBAYARAN</th><th>BUKTI DP</th><th>VERIFIKASI</th></tr></thead><tbody id="bookingRows"><tr><td colspan="10" class="empty">Memuat data...</td></tr></tbody></table></div></div>
-<div class="panel" id="memberManagement">
+</section><section class="admin-page" data-admin-page="bookings"><div class="toolbar"><h1>Daftar Reservasi</h1><span class="muted">Periksa booking, pembayaran, dan bukti DP.</span></div><div class="panel" id="bookingManagement"><div class="toolbar"><h2>Daftar Reservasi</h2><span class="muted">Maksimal 100 data terbaru/terdekat</span></div><div class="table-wrap"><table><thead><tr><th>KODE BOOKING</th><th>TANGGAL & JAM</th><th>PEMESAN</th><th>KONTAK</th><th>DURASI</th><th>TOTAL</th><th>STATUS BOOKING</th><th>PEMBAYARAN</th><th>BUKTI DP</th><th>VERIFIKASI</th></tr></thead><tbody id="bookingRows"><tr><td colspan="10" class="empty">Memuat data...</td></tr></tbody></table></div></div>
+</section><section class="admin-page" data-admin-page="members"><div class="toolbar"><h1>Manajemen Member</h1><span class="muted">Kelola data member dan poin loyalitas.</span></div><div class="panel" id="memberManagement">
 <div class="toolbar"><div><h2>Manajemen Member</h2><span class="muted">Cari member, lihat aktivitas booking, dan kelola penyesuaian poin. Level dihitung otomatis.</span></div><button class="secondary" id="refreshMembers" type="button">MUAT ULANG MEMBER</button></div>
 <div class="member-admin-summary"><div><small>TOTAL MEMBER TERDAFTAR</small><strong id="adminMemberCount">0</strong></div><div><small>PROGRAM LEVEL</small><strong>4 LEVEL</strong></div><div><small>POIN</small><strong>OTOMATIS</strong></div></div>
 <input id="memberSearch" type="search" placeholder="Cari nama, kode member, atau nomor WhatsApp..." aria-label="Cari member">
 <p class="muted">Poin booking diberikan otomatis setelah pembayaran berstatus LUNAS: 2 poin per Rp10.000. DP belum mendapat poin. Level otomatis: Bronze 0–499, Silver 500–1.499, Gold 1.500–2.999, Platinum ≥3.000. Penyesuaian poin manual tetap dicatat.</p>
 <div class="table-wrap"><table class="member-table"><thead><tr><th>MEMBER</th><th>WHATSAPP</th><th>POIN</th><th>LEVEL</th><th>TOTAL BOOKING</th><th>TERDAFTAR</th><th>ATUR BENEFIT</th></tr></thead><tbody id="memberRows"><tr><td colspan="7" class="empty">Memuat member...</td></tr></tbody></table></div>
 </div>
-<div class="panel" id="redemptionManagement"><div class="toolbar"><div><h2>Pengajuan Penukaran Poin</h2><span class="muted">Setujui atau tolak pengajuan member. Poin hanya dipotong saat disetujui.</span></div><button class="secondary" id="refreshRedemptions" type="button">MUAT ULANG</button></div><div class="table-wrap"><table class="member-table"><thead><tr><th>MEMBER</th><th>PENGAJUAN</th><th>POIN</th><th>STATUS</th><th>TANGGAL</th><th>CATATAN ADMIN</th><th>AKSI</th></tr></thead><tbody id="redemptionRows"><tr><td colspan="7" class="empty">Memuat pengajuan...</td></tr></tbody></table></div></div></div></div></section>
+</section><section class="admin-page" data-admin-page="redemptions"><div class="toolbar"><h1>Penukaran Poin</h1><span class="muted">Tinjau pengajuan penukaran poin member.</span></div><div class="panel" id="redemptionManagement"><div class="toolbar"><div><h2>Pengajuan Penukaran Poin</h2><span class="muted">Setujui atau tolak pengajuan member. Poin hanya dipotong saat disetujui.</span></div><button class="secondary" id="refreshRedemptions" type="button">MUAT ULANG</button></div><div class="table-wrap"><table class="member-table"><thead><tr><th>MEMBER</th><th>PENGAJUAN</th><th>POIN</th><th>STATUS</th><th>TANGGAL</th><th>CATATAN ADMIN</th><th>AKSI</th></tr></thead><tbody id="redemptionRows"><tr><td colspan="7" class="empty">Memuat pengajuan...</td></tr></tbody></table></div></section></div></div></div></section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -97,7 +98,14 @@ const sidebarBackdrop=document.getElementById("sidebarBackdrop");
 function closeAdminSidebar(){adminSidebar?.classList.remove("open");sidebarBackdrop?.classList.remove("show");}
 document.getElementById("sidebarToggle")?.addEventListener("click",()=>{adminSidebar.classList.toggle("open");sidebarBackdrop.classList.toggle("show");});
 sidebarBackdrop?.addEventListener("click",closeAdminSidebar);
-document.querySelectorAll(".admin-nav a").forEach(link=>link.addEventListener("click",()=>{document.querySelectorAll(".admin-nav a").forEach(a=>a.classList.toggle("active",a===link));closeAdminSidebar();}));
+const adminPageTitles={dashboard:"Dashboard",schedule:"Blokir Jadwal",calendar:"Kalender Operasional",bookings:"Daftar Reservasi",members:"Manajemen Member",redemptions:"Penukaran Poin"};
+function showAdminPage(page){
+ const target=adminPageTitles[page]?page:"dashboard";
+ document.querySelectorAll(".admin-page").forEach(section=>section.classList.toggle("active",section.dataset.adminPage===target));
+ document.querySelectorAll(".admin-nav a").forEach(link=>link.classList.toggle("active",link.dataset.page===target));
+ closeAdminSidebar();
+}
+document.querySelectorAll(".admin-nav a").forEach(link=>link.addEventListener("click",event=>{event.preventDefault();showAdminPage(link.dataset.page);}));
 
 const SUPABASE_URL="https://dvlxseerluercqqqgqmb.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_CqIcYbJgdNhLc8eogMeRpA_fWwUKi3f";
