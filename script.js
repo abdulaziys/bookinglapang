@@ -188,8 +188,8 @@ nav.querySelectorAll("a").forEach(link=>link.addEventListener("click",()=>{
 }));
 
 form.addEventListener("submit",async event=>{
- if(bookingInProgress)return;
  event.preventDefault();
+ if(bookingInProgress)return;
  const name=document.getElementById("customerName").value.trim();
  const phone=document.getElementById("customerPhone").value.trim();
  const date=dateInput.value,time=selectedTime||timeInput.value,duration=Number(durationInput.value);
