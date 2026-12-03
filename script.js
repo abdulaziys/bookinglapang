@@ -14,6 +14,7 @@ const slotMessage = document.getElementById("slotMessage");
 const slotDateLabel = document.getElementById("slotDateLabel");
 const paymentStep=document.getElementById("paymentStep");
 let activeDraft=null;
+let bookingInProgress=false;
 
 const jakartaNow = () => new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Jakarta" }));
 const dateString = d => [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
@@ -187,12 +188,17 @@ nav.querySelectorAll("a").forEach(link=>link.addEventListener("click",()=>{
 }));
 
 form.addEventListener("submit",async event=>{
+ if(bookingInProgress)return;
  event.preventDefault();
  const name=document.getElementById("customerName").value.trim();
  const phone=document.getElementById("customerPhone").value.trim();
  const date=dateInput.value,time=selectedTime||timeInput.value,duration=Number(durationInput.value);
  const notes=document.getElementById("bookingNotes").value.trim()||null;
  if(!name||!phone||!date||!time){messageBox.textContent="Lengkapi nama, nomor WhatsApp, tanggal, dan pilih jam yang tersedia.";return;}
+ const todayKey=dateString(jakartaNow()),maxBookingDate=new Date(jakartaNow());maxBookingDate.setDate(maxBookingDate.getDate()+90);
+ if(date<todayKey||date>dateString(maxBookingDate)){messageBox.textContent="Tanggal booking harus hari ini sampai maksimal 90 hari ke depan.";return;}
+ if(!Number.isInteger(duration)||duration<1||duration>3){messageBox.textContent="Durasi booking harus 1 sampai 3 jam.";return;}
+ if(!/^([01]\d|2[0-2]):00$/.test(time)){messageBox.textContent="Pilih jam mulai yang tersedia antara 07:00 dan 22:00.";return;}
  if(!slotsLoaded||loadingSlots){messageBox.textContent="Jadwal belum siap. Tunggu sampai jadwal selesai dimuat, lalu coba lagi.";return;}
  const digits=phone.replace(/[^0-9]/g,"");
  if(digits.length<9||digits.length>15){messageBox.textContent="Periksa kembali nomor WhatsApp (9–15 digit).";return;}
@@ -200,6 +206,7 @@ form.addEventListener("submit",async event=>{
  if(startHour+duration>23||slotIsBooked(startHour,duration)){messageBox.textContent="Jadwal tersebut sudah tidak tersedia. Silakan pilih jam lain.";await loadBookedSlots();return;}
  const rate=startHour>=17?300000:250000,total=rate*duration;
  const submitButton=bookingSubmitButton;
+ bookingInProgress=true;
  submitButton.disabled=true;submitButton.textContent="MENYIAPKAN PEMBAYARAN...";
  messageBox.textContent="Menyimpan data booking dan menahan jadwal sementara...";
  try{
@@ -227,6 +234,7 @@ form.addEventListener("submit",async event=>{
    messageBox.classList.remove("booking-success");
    await loadBookedSlots();
  }finally{
+   bookingInProgress=false;
    submitButton.disabled=false;submitButton.innerHTML='LANJUT KE PEMBAYARAN DP <span>↗</span>';
  }
 });
