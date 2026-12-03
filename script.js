@@ -56,7 +56,7 @@ function renderCalendar(){
   else if(count===undefined){b.disabled=true;b.classList.add("checking");}
   else if(count===0){b.disabled=true;b.classList.add("full");b.setAttribute("aria-label",d+" penuh");}
   else{b.classList.add("has-slots");b.setAttribute("aria-label",d+" tersedia, "+count+" slot awal kosong");}
-  if(key===dateInput.value)b.classList.add("chosen");calendarDays.appendChild(b);
+  if(key===dateInput.value){b.classList.add("chosen");b.setAttribute("aria-pressed","true");}else{b.setAttribute("aria-pressed","false");}calendarDays.appendChild(b);
  }
 }
 async function loadCalendar(){
@@ -71,7 +71,10 @@ async function loadCalendar(){
 calendarDays.addEventListener("click",e=>{const b=e.target.closest("button[data-date]");if(!b||b.disabled)return;dateInput.value=b.dataset.date;dateInput.dispatchEvent(new Event("change",{bubbles:true}));renderCalendar();});
 calendarPrev.addEventListener("click",()=>{if(calendarPrev.disabled)return;calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()-1,1);loadCalendar();});
 calendarNext.addEventListener("click",()=>{if(calendarNext.disabled)return;calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+1,1);loadCalendar();});
-dateInput.addEventListener("change",renderCalendar);
+dateInput.addEventListener("change",()=>{
+ if(dateInput.value){const picked=new Date(dateInput.value+"T00:00:00");if(!Number.isNaN(picked.getTime())&&(picked.getFullYear()!==calendarMonth.getFullYear()||picked.getMonth()!==calendarMonth.getMonth())){calendarMonth=new Date(picked.getFullYear(),picked.getMonth(),1);loadCalendar();}}
+ renderCalendar();
+});
 function overlaps(startA,endA,startB,endB){return startA<endB && endA>startB;}
 function isPastSlot(hour){
  const now=jakartaNow(), selected=dateInput.value;
@@ -117,7 +120,7 @@ function renderSlots(){
    }else{
      button.classList.add("available");button.innerHTML=value+"<small>TERSEDIA</small>";
      button.setAttribute("aria-label",value+" tersedia");
-     if(selected===value)button.classList.add("selected");
+     if(selected===value){button.classList.add("selected");button.setAttribute("aria-pressed","true");}else{button.setAttribute("aria-pressed","false");}
    }
    slotsContainer.appendChild(button);
  }
