@@ -81,3 +81,14 @@ Catatan: database tidak diubah pada tahap ini. Pemeriksaan bentrok di server mel
 - [x] Sinkronkan bulan kalender visual ketika pelanggan memilih tanggal melalui date picker bawaan perangkat.
 - [x] Tambahkan status pilihan aksesibel pada tombol tanggal dan slot jam.
 - [ ] Uji navigasi bulan, batas 90 hari, pergantian tanggal cepat, dan pemilihan jam berdurasi 1–3 jam pada Android.
+
+
+## Tahap 8 — Keamanan dan ketahanan unggah bukti pembayaran
+
+- [x] Cegah submit ganda pada form unggah bukti pembayaran dengan pengunci proses.
+- [x] Tombol unggah dinonaktifkan selama proses dan dipulihkan jika terjadi kegagalan.
+- [x] Bangun tampilan sukses menggunakan DOM dan `textContent`, bukan menyisipkan pesan server melalui `innerHTML`.
+- [x] Tangani respons server yang bukan JSON dengan pesan yang aman.
+- [ ] Uji langsung: unggah berhasil, file tidak valid, respons 409 (booking tidak lagi memenuhi syarat), koneksi terputus, dan cek status melalui halaman riwayat sebelum mencoba ulang.
+
+Catatan: pengamanan frontend ini melengkapi validasi dan update bersyarat pada Edge Function. Database tetap menjadi sumber kebenaran status booking; jangan menganggap unggah berhasil jika server belum memberi respons sukses.
