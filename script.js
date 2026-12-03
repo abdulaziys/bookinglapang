@@ -293,24 +293,37 @@ resumeForm.addEventListener("submit",async event=>{
   btn.disabled=false;btn.textContent="CARI & LANJUTKAN ↗";
  }
 });
+let proofSubmissionInProgress=false;
 document.getElementById("paymentProofForm").addEventListener("submit",async event=>{
  event.preventDefault();
+ if(proofSubmissionInProgress)return;
  const msg=document.getElementById("paymentProofMessage"),file=document.getElementById("paymentProofFile").files[0],btn=document.getElementById("sendProofButton");
  if(!activeDraft){msg.textContent="Sesi booking tidak ditemukan. Silakan buat booking kembali.";return;}
  if(!file){msg.textContent="Pilih foto bukti pembayaran terlebih dahulu.";return;}
  if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){msg.textContent="File harus JPG, PNG, atau WEBP maksimal 5 MB.";return;}
  const data=new FormData();data.append("booking_id",activeDraft.bookingId);data.append("phone",activeDraft.phone);data.append("proof",file);
- btn.disabled=true;btn.textContent="MENGIRIM BUKTI...";msg.textContent="Mengunggah bukti pembayaran ke sistem...";
+ proofSubmissionInProgress=true;btn.disabled=true;btn.textContent="MENGIRIM BUKTI...";msg.textContent="Mengunggah bukti pembayaran ke sistem...";
  try{
    const response=await fetch(SUPABASE_URL+"/functions/v1/submit-payment-proof",{method:"POST",headers:{apikey:SUPABASE_PUBLISHABLE_KEY},body:data});
-   const result=await response.json();
+   let result={};
+   try{result=await response.json();}catch{throw new Error("Server mengirim respons yang tidak dapat dibaca. Coba periksa status booking sebelum mengirim ulang.");}
    if(!response.ok)throw new Error(result.error||"Bukti pembayaran gagal dikirim.");
    const code=activeDraft.bookingCode;
-   paymentStep.innerHTML='<div class="payment-complete"><span class="section-kicker">STEP 03 / SELESAI DIKIRIM</span><h3>BUKTI <em>TERKIRIM.</em></h3><p>'+result.message+'</p><div class="payment-summary"><div><small>KODE BOOKING</small><strong id="sentBookingCode"></strong></div><button type="button" id="copySentCode" class="copy-code-btn">SALIN KODE</button></div><a class="btn btn-dark" href="riwayat.html?kode='+encodeURIComponent(code)+'">LIHAT STRUK BOOKING ↗</a><p class="form-note">Admin akan memeriksa bukti pembayaran. Status booking berubah menjadi terkonfirmasi setelah DP disetujui.</p></div>';
-   document.getElementById("sentBookingCode").textContent=code;
-   document.getElementById("copySentCode").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(code);document.getElementById("copySentCode").textContent="TERSALIN ✓";}catch{document.getElementById("copySentCode").textContent=code;}});
+   const complete=document.createElement("div");complete.className="payment-complete";
+   const kicker=document.createElement("span");kicker.className="section-kicker";kicker.textContent="STEP 03 / SELESAI DIKIRIM";
+   const heading=document.createElement("h3");heading.append("BUKTI ");const emphasis=document.createElement("em");emphasis.textContent="TERKIRIM.";heading.appendChild(emphasis);
+   const paragraph=document.createElement("p");paragraph.textContent=result.message||"Bukti pembayaran berhasil dikirim dan menunggu pemeriksaan admin.";
+   const summary=document.createElement("div");summary.className="payment-summary";
+   const codeWrap=document.createElement("div"),small=document.createElement("small"),strong=document.createElement("strong");small.textContent="KODE BOOKING";strong.textContent=code;codeWrap.append(small,strong);
+   const copy=document.createElement("button");copy.type="button";copy.className="copy-code-btn";copy.textContent="SALIN KODE";
+   copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(code);copy.textContent="TERSALIN ✓";}catch{copy.textContent=code;}});
+   summary.append(codeWrap,copy);
+   const receipt=document.createElement("a");receipt.className="btn btn-dark";receipt.href="riwayat.html?kode="+encodeURIComponent(code);receipt.textContent="LIHAT STRUK BOOKING ↗";
+   const note=document.createElement("p");note.className="form-note";note.textContent="Admin akan memeriksa bukti pembayaran. Status booking berubah menjadi terkonfirmasi setelah DP disetujui.";
+   complete.append(kicker,heading,paragraph,summary,receipt,note);
+   paymentStep.replaceChildren(complete);
  }catch(error){console.error("V35 payment proof error:",error);msg.textContent=error.message||"Bukti pembayaran gagal dikirim.";}
- finally{btn.disabled=false;btn.innerHTML='KIRIM BUKTI KE ADMIN <span>↗</span>';}
+ finally{proofSubmissionInProgress=false;if(!paymentStep.querySelector(".payment-complete")){btn.disabled=false;btn.innerHTML='KIRIM BUKTI KE ADMIN <span>↗</span>';}}
 });
 
 (async()=>{try{const {data:{session}}=await supabaseClient.auth.getSession();if(!session?.user)return;const {data:profile}=await supabaseClient.from("member_profiles").select("full_name,phone").eq("id",session.user.id).maybeSingle();if(profile){const n=document.getElementById("customerName"),p=document.getElementById("customerPhone");if(n&&!n.value)n.value=profile.full_name||"";if(p&&!p.value)p.value=profile.phone||"";}}catch(error){console.warn("V35 member prefill:",error);}})();
