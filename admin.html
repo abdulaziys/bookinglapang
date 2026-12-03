@@ -228,7 +228,8 @@ blockForm.addEventListener("submit",async e=>{
 
 
 async function loadRedemptions(){const body=document.getElementById("redemptionRows");body.innerHTML='<tr><td colspan="7" class="empty">Memuat pengajuan...</td></tr>';const {data,error}=await db.rpc("admin_list_redemption_requests");if(error){body.innerHTML='<tr><td colspan="7" class="empty">Gagal memuat: '+escapeHtml(error.message)+'</td></tr>';return;}if(!data||!data.length){body.innerHTML='<tr><td colspan="7" class="empty">Belum ada pengajuan penukaran poin.</td></tr>';return;}body.innerHTML=data.map(r=>{const date=new Date(r.created_at).toLocaleString("id-ID",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});const status={pending:"MENUNGGU",approved:"DISETUJUI",rejected:"DITOLAK"}[r.status]||r.status;return '<tr><td><b>'+escapeHtml(r.full_name)+'</b><br><small>'+escapeHtml(r.member_code)+' · '+escapeHtml(r.phone||"-")+'</small></td><td>'+escapeHtml(r.reward_description)+'</td><td><b>'+Number(r.points_requested).toLocaleString("id-ID")+'</b></td><td>'+status+'</td><td>'+date+'</td><td>'+(r.status==="pending"?'<input class="redemption-admin-note" maxlength="250" placeholder="Catatan (opsional)" data-redemption-note="'+r.id+'">':escapeHtml(r.admin_note||"-"))+'</td><td>'+(r.status==="pending"?'<div class="redemption-admin-actions"><button type="button" data-redemption-decision="approved" data-redemption-id="'+r.id+'">SETUJUI</button><button type="button" class="reject-redemption" data-redemption-decision="rejected" data-redemption-id="'+r.id+'">TOLAK</button></div>':'—')+'</td></tr>';}).join("");body.querySelectorAll("[data-redemption-decision]").forEach(btn=>btn.addEventListener("click",async()=>{const id=btn.dataset.redemptionId,decision=btn.dataset.redemptionDecision,note=body.querySelector('[data-redemption-note="'+id+'"]')?.value.trim()||"";const row=data.find(x=>x.id===id);const action=decision==="approved"?"menyetujui":"menolak";if(!confirm("Yakin "+action+" pengajuan "+row.full_name+" sebesar "+Number(row.points_requested).toLocaleString("id-ID")+" poin?"))return;btn.disabled=true;const {data:result,error}=await db.rpc("admin_review_redemption",{p_request_id:id,p_decision:decision,p_admin_note:note||null});if(error){showNotice("Proses pengajuan gagal: "+error.message,true);btn.disabled=false;return;}showNotice(decision==="approved"?"Pengajuan disetujui. Saldo poin member sekarang "+Number(result?.[0]?.points_balance??0).toLocaleString("id-ID")+".":"Pengajuan ditolak. Saldo poin tidak berubah.");await Promise.all([loadRedemptions(),loadMembers()]);}));}
-\nlet adminMemberCache=[];
+
+let adminMemberCache=[];
 const memberRows=document.getElementById("memberRows");
 const memberSearch=document.getElementById("memberSearch");
 function renderMembers(){
@@ -261,7 +262,8 @@ async function loadMembers(){
  renderMembers();
 }
 memberSearch.addEventListener("input",renderMembers);
-document.getElementById("refreshMembers").addEventListener("click",loadMembers);\ndocument.getElementById("refreshRedemptions").addEventListener("click",loadRedemptions);
+document.getElementById("refreshMembers").addEventListener("click",loadMembers);
+document.getElementById("refreshRedemptions").addEventListener("click",loadRedemptions);
 
 document.getElementById("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();
