@@ -27,7 +27,7 @@ td select{max-width:140px;padding:8px;border:1px solid #ccd4c4;border-radius:5px
 @media(max-width:600px){header{padding:16px}.brand{font-size:18px}main{margin:22px auto}.panel{padding:17px}.stats{grid-template-columns:1fr}.toolbar h2{font-size:19px}}
 .redemption-admin-note{min-width:150px;padding:8px;border:1px solid #cbd3c3;border-radius:5px;font-size:11px}.redemption-admin-actions{display:flex;gap:5px;min-width:150px}.redemption-admin-actions button{padding:8px;font-size:9px}.redemption-admin-actions .reject-redemption{background:#fce8e5;color:#8a2820}
 .member-admin-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}.member-admin-summary>div{padding:15px;background:#1b261b;color:#fff;border-radius:7px}.member-admin-summary small{display:block;font-size:9px;color:#b6c0af;letter-spacing:1px}.member-admin-summary strong{display:block;font-size:22px;margin-top:6px}.member-table{min-width:1050px}.member-table input,.member-table select{padding:8px;margin:3px 0;width:100%;min-width:95px;border:1px solid #cbd3c3;border-radius:5px;font-size:11px}.member-table .member-save{padding:8px 10px;font-size:10px;width:100%;margin-top:4px}.member-admin-tools{min-width:185px}.member-code{font-weight:900;color:#4a702c}.member-table td small{color:#7c8777}@media(max-width:600px){.member-admin-summary{grid-template-columns:1fr 1fr}.member-admin-summary>div:last-child{grid-column:1/-1}}
-.admin-page{display:none;min-width:0}.admin-page.active{display:block}.admin-page>.toolbar{margin:0 0 16px}.admin-page>.panel:first-of-type{margin-top:0}
+.booking-filters{display:grid;grid-template-columns:minmax(180px,1.5fr) repeat(2,minmax(150px,1fr));gap:9px;align-items:center;margin:0 0 14px}.booking-filters input,.booking-filters select{width:100%;min-width:0;padding:10px 11px;border:1px solid #cbd3c3;border-radius:6px;background:#fff;color:#263323;font:600 11px "DM Sans",sans-serif}.booking-filters .muted{font-size:10px}@media(max-width:700px){.booking-filters{grid-template-columns:1fr 1fr}.booking-filters input{grid-column:1/-1}.booking-filters .muted{grid-column:1/-1}}\n.admin-page{display:none;min-width:0}.admin-page.active{display:block}.admin-page>.toolbar{margin:0 0 16px}.admin-page>.panel:first-of-type{margin-top:0}
 /* Admin sidebar layout */
 main{max-width:1440px;margin:24px auto;padding:0 22px}
 #dashboard{display:block}
@@ -80,7 +80,7 @@ main{max-width:1440px;margin:24px auto;padding:0 22px}
 <div id="adminCalendarDays" class="admin-calendar-days"></div>
 <div id="adminCalendarDetail" class="admin-calendar-detail"><p class="muted">Pilih tanggal pada kalender untuk melihat rincian jadwal.</p></div>
 </div>
-</section><section class="admin-page" data-admin-page="bookings"><div class="toolbar"><h1>Daftar Reservasi</h1><span class="muted">Periksa booking, pembayaran, dan bukti DP.</span></div><div class="panel" id="bookingManagement"><div class="toolbar"><h2>Daftar Reservasi</h2><span class="muted">Maksimal 100 data terbaru/terdekat</span></div><div class="table-wrap"><table><thead><tr><th>KODE BOOKING</th><th>TANGGAL & JAM</th><th>PEMESAN</th><th>KONTAK</th><th>DURASI</th><th>TOTAL</th><th>STATUS BOOKING</th><th>PEMBAYARAN</th><th>BUKTI DP</th><th>VERIFIKASI</th></tr></thead><tbody id="bookingRows"><tr><td colspan="10" class="empty">Memuat data...</td></tr></tbody></table></div></div>
+</section><section class="admin-page" data-admin-page="bookings"><div class="toolbar"><h1>Daftar Reservasi</h1><span class="muted">Periksa booking, pembayaran, dan bukti DP.</span></div><div class="panel" id="bookingManagement"><div class="toolbar"><h2>Daftar Reservasi</h2><span class="muted">Maksimal 100 data terbaru/terdekat</span></div><div class="booking-filters"><input id="bookingSearch" type="search" placeholder="Cari kode, nama, atau WhatsApp..." aria-label="Cari booking"><select id="bookingStatusFilter" aria-label="Filter status booking"><option value="">Semua status booking</option><option value="pending">Menunggu</option><option value="confirmed">Dikonfirmasi</option><option value="rejected">Ditolak</option><option value="cancelled">Dibatalkan</option></select><select id="paymentStatusFilter" aria-label="Filter pembayaran"><option value="">Semua pembayaran</option><option value="unpaid">Belum bayar</option><option value="pending_verification">Menunggu verifikasi</option><option value="dp_paid">DP diverifikasi</option><option value="paid">Lunas</option><option value="refunded">Dikembalikan</option></select><span id="bookingFilterCount" class="muted" aria-live="polite">Menampilkan booking</span></div><div class="table-wrap"><table><thead><tr><th>KODE BOOKING</th><th>TANGGAL & JAM</th><th>PEMESAN</th><th>KONTAK</th><th>DURASI</th><th>TOTAL</th><th>STATUS BOOKING</th><th>PEMBAYARAN</th><th>BUKTI DP</th><th>VERIFIKASI</th></tr></thead><tbody id="bookingRows"><tr><td colspan="10" class="empty">Memuat data...</td></tr></tbody></table></div></div>
 </section><section class="admin-page" data-admin-page="members"><div class="toolbar"><h1>Manajemen Member</h1><span class="muted">Kelola data member dan poin loyalitas.</span></div><div class="panel" id="memberManagement">
 <div class="toolbar"><div><h2>Manajemen Member</h2><span class="muted">Cari member, lihat aktivitas booking, dan kelola penyesuaian poin. Level dihitung otomatis.</span></div><button class="secondary" id="refreshMembers" type="button">MUAT ULANG MEMBER</button></div>
 <div class="member-admin-summary"><div><small>TOTAL MEMBER TERDAFTAR</small><strong id="adminMemberCount">0</strong></div><div><small>PROGRAM LEVEL</small><strong>4 LEVEL</strong></div><div><small>POIN</small><strong>OTOMATIS</strong></div></div>
@@ -185,6 +185,25 @@ async function loadAdminCalendarBookings(){
  if(error){showNotice("Kalender booking gagal dimuat: "+error.message,true);return;}
  adminBookings=data||[];renderAdminCalendar();
 }
+function applyBookingFilters(){
+ const body=document.getElementById("bookingRows");
+ const term=(document.getElementById("bookingSearch")?.value||"").trim().toLowerCase();
+ const bookingStatus=document.getElementById("bookingStatusFilter")?.value||"";
+ const paymentStatus=document.getElementById("paymentStatusFilter")?.value||"";
+ let shown=0,total=0;
+ body.querySelectorAll("tr").forEach(row=>{
+  if(!row.querySelector("td")||row.querySelector("td")?.colSpan){return;}
+  total++;
+  const status=row.querySelector('select[data-field="status"]')?.value||"";
+  const payment=row.querySelector('select[data-field="payment_status"]')?.value||"";
+  const matchesText=!term||row.textContent.toLowerCase().includes(term);
+  const visible=matchesText&&(!bookingStatus||status===bookingStatus)&&(!paymentStatus||payment===paymentStatus);
+  row.hidden=!visible;if(visible)shown++;
+ });
+ const count=document.getElementById("bookingFilterCount");
+ if(count)count.textContent="Menampilkan "+shown+" dari "+total+" booking";
+}
+["bookingSearch","bookingStatusFilter","paymentStatusFilter"].forEach(id=>document.getElementById(id)?.addEventListener(id==="bookingSearch"?"input":"change",applyBookingFilters));
 async function loadBookings(){
  const tbody=document.getElementById("bookingRows");tbody.innerHTML='<tr><td colspan="10" class="empty">Memuat data...</td></tr>';
  const {data,error}=await db.from("bookings").select("*").order("booking_date",{ascending:true}).order("start_time",{ascending:true}).limit(100);
@@ -230,7 +249,7 @@ async function loadBookings(){
   showNotice(approve?"DP berhasil diverifikasi. Booking dikonfirmasi.":"Bukti ditolak dan booking dibatalkan.");
   await loadBookings();
  }));
-
+ applyBookingFilters();
 }
 
 const blockDate=document.getElementById("blockDate"),blockStart=document.getElementById("blockStart"),blockDuration=document.getElementById("blockDuration"),blockForm=document.getElementById("blockForm"),blockList=document.getElementById("blockList");
