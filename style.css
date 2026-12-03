@@ -89,3 +89,29 @@
 .resume-booking-form button{grid-column:1/-1;min-height:48px}
 #resumeBookingMessage{min-height:18px;margin:12px 0 0}
 @media(max-width:560px){.resume-booking{padding:16px}.resume-booking-form{grid-template-columns:1fr}.resume-booking-form button{grid-column:auto}}
+
+
+/* V35 customer sidebar navigation */
+@media(min-width:681px){
+ body{padding-left:250px}
+ .announcement{margin-left:0}
+ .site-header{height:82px;padding:0 4%;justify-content:space-between}
+ .site-header>.brand{margin-right:auto}
+ .nav-toggle{display:none!important}
+ .nav-links{position:fixed;z-index:30;left:0;top:0;bottom:0;width:250px;padding:118px 18px 28px;background:#172217;border-right:1px solid #344132;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:5px;box-shadow:8px 0 28px #0002}
+ .nav-links:before{content:"V35 ARENA";position:absolute;top:38px;left:28px;color:var(--green);font:900 25px "Barlow Condensed";letter-spacing:2px}
+ .nav-links:after{content:"CUSTOMER MENU";position:absolute;top:70px;left:29px;color:#879481;font-size:8px;font-weight:800;letter-spacing:2px}
+ .nav-links a{display:flex;align-items:center;min-height:46px;padding:12px 13px;border-radius:6px;color:#c3c9bf;font-size:12px}
+ .nav-links a:hover,.nav-links a.active{background:#2b3a27;color:var(--green)}
+ .header-cta{margin-left:20px}
+ .customer-sidebar-backdrop{display:none}
+}
+@media(max-width:680px){
+ .nav-links{position:fixed;z-index:42;top:0;bottom:0;left:0;right:auto;width:min(290px,84vw);height:100dvh;padding:112px 18px 25px;display:flex;flex-direction:column;align-items:stretch;gap:5px;overflow-y:auto;transform:translateX(-105%);transition:transform .22s ease;box-shadow:12px 0 35px #0006}
+ .nav-links.open{display:flex;transform:translateX(0)}
+ .nav-links a{padding:14px 13px;border-radius:6px;font-size:12px}
+ .nav-links a.active{background:#2b3a27;color:var(--green)}
+ .customer-sidebar-backdrop{display:block;position:fixed;inset:0;z-index:41;border:0;border-radius:0;padding:0;background:#07100799;opacity:0;visibility:hidden;transition:opacity .2s}
+ body:has(.nav-links.open) .customer-sidebar-backdrop{opacity:1;visibility:visible}
+ .nav-toggle{position:relative;z-index:43}
+}
